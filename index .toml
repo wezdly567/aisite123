@@ -1,0 +1,7 @@
+name = "cpp-solver-api"
+main = "worker.js"
+compatibility_date = "2024-11-01"
+
+[vars]
+# Адрес вашего сайта на GitHub Pages (без слэша в конце и без пути)
+ALLOWED_ORIGIN = "https://wezdly567.github.io"

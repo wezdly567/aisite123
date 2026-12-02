@@ -1,0 +1,1654 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<script>try{var t=localStorage.getItem("cs_scheme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<title>C++ Solver</title>
+<style>
+:root{color-scheme:light;--bg:#cfe2f5;--panel:rgba(255,255,255,.34);--border:rgba(255,255,255,.55);--text:#10243b;--muted:#47607b;--accent:#4f8def;--accent2:#9cc7ff;--code-bg:rgba(255,255,255,.22);--ok:#0f7a3a;--err:#b42318;--kw:#8250df;--typ:#0a69a8;--std:#9a6700;--fn:#0b7285;--str:#2f7d32;--num:#b45309;--cmt:#6f8299;--pre:#4a5a78;--ln:#9fb2c8;--shadow:0 14px 44px rgba(20,60,110,.22);--glass:linear-gradient(125deg,rgba(255,255,255,.3),rgba(255,255,255,.07) 45%,rgba(255,255,255,.16));--edge:rgba(255,255,255,.75);--sky1:#7fa9d8;--sky2:#bcd5ee;--sky3:#eaf2fb;--hill1:#eef4fc;--hill2:#dde9f7;--hill3:#c9dbf0;--grass1:#b6cde8;--grass2:#9fbcdd;--orb:rgba(255,246,220,.95);--cloud:rgba(255,255,255,.72);--aur:0;--tree:#4f7c8c;--treetop:#f0f7fd;--snowA:#fff;--snowB:#e2edf9;
+--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0a1226;--panel:rgba(255,255,255,.07);--border:rgba(255,255,255,.16);--text:#e8f0fb;--muted:#9bb0cc;--code-bg:rgba(255,255,255,.04);--ok:#6ee7a0;--err:#f87171;--kw:#c4a7ff;--typ:#7cc4ff;--std:#e6c07b;--fn:#6fd3c7;--str:#a5d6a0;--num:#e8a87c;--cmt:#7b8aa6;--pre:#8b95a7;--ln:#4a5a78;--shadow:0 14px 44px rgba(0,0,0,.45);--glass:linear-gradient(125deg,rgba(255,255,255,.09),rgba(255,255,255,.015) 45%,rgba(255,255,255,.05));--edge:rgba(255,255,255,.26);--sky1:#060d20;--sky2:#102042;--sky3:#233a63;--hill1:#2d4468;--hill2:#243959;--hill3:#1b2c49;--grass1:#142339;--grass2:#0d192b;--orb:rgba(228,238,255,.85);--cloud:rgba(130,150,200,.14);--aur:.55;--tree:#10293a;--treetop:#6a8fb8;--snowA:#d6e4f6;--snowB:#7f98bb}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0a1226;--panel:rgba(255,255,255,.07);--border:rgba(255,255,255,.16);--text:#e8f0fb;--muted:#9bb0cc;--code-bg:rgba(255,255,255,.04);--ok:#6ee7a0;--err:#f87171;--kw:#c4a7ff;--typ:#7cc4ff;--std:#e6c07b;--fn:#6fd3c7;--str:#a5d6a0;--num:#e8a87c;--cmt:#7b8aa6;--pre:#8b95a7;--ln:#4a5a78;--shadow:0 14px 44px rgba(0,0,0,.45);--glass:linear-gradient(125deg,rgba(255,255,255,.09),rgba(255,255,255,.015) 45%,rgba(255,255,255,.05));--edge:rgba(255,255,255,.26);--sky1:#060d20;--sky2:#102042;--sky3:#233a63;--hill1:#2d4468;--hill2:#243959;--hill3:#1b2c49;--grass1:#142339;--grass2:#0d192b;--orb:rgba(228,238,255,.85);--cloud:rgba(130,150,200,.14);--aur:.55;--tree:#10293a;--treetop:#6a8fb8;--snowA:#d6e4f6;--snowB:#7f98bb}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg);scroll-behavior:smooth}
+body{margin:0;min-height:100vh;color:var(--text);font:15px/1.6 ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{max-width:820px;margin:0 auto;padding:32px 20px 8px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;font:600 13px var(--mono);color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 6px 18px color-mix(in srgb,var(--accent) 35%,transparent)}
+.title{flex:1;min-width:180px}
+h1{margin:0;font-size:20px;font-weight:600;letter-spacing:-.01em}
+.title p{margin:1px 0 0;color:var(--muted);font-size:13px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid var(--border);border-radius:999px;background:var(--panel);font-size:12.5px;color:var(--muted);max-width:100%}
+.pill i{width:7px;height:7px;border-radius:50%;background:#a8a29e;flex:none}
+.pill.ok{color:var(--ok)}.pill.ok i{background:var(--ok)}
+.pill.err{color:var(--err)}.pill.err i{background:var(--err)}
+.pill.busy i{background:var(--accent);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.3}}
+button.pill{cursor:pointer;font:inherit;font-size:12.5px;color:var(--text);transition:border-color .2s}button.pill:hover{border-color:var(--accent)}
+main{max-width:820px;margin:0 auto;padding:12px 20px 28px;display:grid;gap:14px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:22px;padding:22px;box-shadow:var(--shadow);backdrop-filter:blur(16px) saturate(1.25);-webkit-backdrop-filter:blur(16px) saturate(1.25)}
+label,.lbl{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin:0 0 8px}
+input[type=password],input[type=text],select,textarea{width:100%;background:var(--code-bg);border:1px solid var(--border);border-radius:10px;color:var(--text);padding:11px 13px;font:inherit;font-size:15px;transition:border-color .2s,box-shadow .2s}
+input,textarea{font-family:var(--mono);font-size:13.5px}
+textarea{min-height:170px;resize:vertical}
+select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 20px) 55%,calc(100% - 14px) 55%;background-size:6px 6px;background-repeat:no-repeat;padding-right:36px}
+:is(input,select,textarea):focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent)}
+.field{display:flex;gap:8px}
+.grid2{display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:14px;align-items:end}
+.stack{margin-top:14px}
+button{cursor:pointer;border:0;border-radius:10px;font:inherit;font-weight:500;font-size:14px;padding:10px 16px;color:var(--text);transition:border-color .2s,color .2s,background .2s,opacity .2s}
+.ghost{background:transparent;border:1px solid var(--border)}
+.ghost:hover{border-color:var(--accent);color:var(--accent)}
+.go{width:100%;font-size:15px;font-weight:600;padding:15px;border-radius:16px;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 10px 26px color-mix(in srgb,var(--accent) 34%,transparent);text-shadow:0 1px 2px rgba(0,0,0,.25)}
+.go:hover{opacity:.9}.go:active{opacity:.8}
+.go:disabled{opacity:.55;cursor:wait}
+.seg{display:flex;background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:3px;gap:2px}
+.seg button{flex:1;background:transparent;color:var(--muted);padding:8px 6px;font-size:13px;border-radius:8px}
+.seg button.on{background:var(--panel);color:var(--text);box-shadow:0 0 0 1px var(--border)}
+.chk{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:13px;font-weight:400;color:var(--muted)}
+.chk input{width:17px;height:17px;accent-color:var(--accent)}
+.hint{margin:10px 0 0;color:var(--muted);font-size:12.5px}
+.hint a{color:var(--accent)}
+#status{min-height:22px;font-size:13.5px;color:var(--muted);text-align:center}
+#status.error{color:var(--err)}#status.ok{color:var(--ok)}
+.hidden{display:none!important}
+#result,#prof,#histCard,#lab{animation:rise .6s cubic-bezier(.2,.7,.2,1) both}
+@keyframes up{from{opacity:0;transform:translateY(6px)}}
+.meta{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.chip{font-size:12px;color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:3px 10px;background:var(--code-bg)}
+.codebox{border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--code-bg)}
+.codebar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 6px 6px 14px;border-bottom:1px solid var(--border);color:var(--muted);font:12px var(--mono)}
+.codebar button{padding:5px 10px;font-size:12.5px}
+pre{margin:0;padding:14px 0;overflow:auto;font:13px/1.6 var(--mono);-webkit-overflow-scrolling:touch}
+#code{display:block;counter-reset:l;min-width:max-content;padding-right:16px}
+.ln{display:block;position:relative;padding-left:3.6em;min-height:1.6em}
+.ln:hover{background:color-mix(in srgb,var(--accent) 6%,transparent)}
+.ln::before{counter-increment:l;content:counter(l);position:absolute;left:0;width:2.6em;text-align:right;color:var(--ln)}
+.kw{color:var(--kw)}.typ{color:var(--typ)}.std{color:var(--std)}.fn{color:var(--fn)}.str{color:var(--str)}.num{color:var(--num)}.cmt{color:var(--cmt);font-style:italic}.pre{color:var(--pre)}
+.expl{font-size:15px;line-height:1.7}
+.expl p{margin:0 0 10px}.expl ul{margin:0 0 10px;padding-left:20px}.expl li{margin:3px 0}
+.expl code{background:var(--code-bg);border:1px solid var(--border);border-radius:6px;padding:1px 6px;font:13px var(--mono)}
+.expl pre.mini{padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:var(--code-bg);margin:0 0 10px}
+.spin{display:inline-block;width:13px;height:13px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:rot .7s linear infinite;vertical-align:-2px;margin-right:8px}
+@keyframes rot{to{transform:rotate(360deg)}}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.st{background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:11px 8px;text-align:center}
+.st b{display:block;font-size:17px;font-weight:600}.st span{font-size:11.5px;color:var(--muted)}
+.bar{height:6px;border-radius:9px;background:var(--code-bg);border:1px solid var(--border);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .5s}
+.chart{display:flex;align-items:flex-end;gap:6px;height:84px;margin-top:14px}
+.chart div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-size:10px;color:var(--muted)}
+.chart i{display:block;min-height:2px;border-radius:4px 4px 0 0;background:var(--accent2)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.off{opacity:.4}
+.sw{width:26px;height:26px;border-radius:50%;padding:0;border:2px solid transparent}.sw.on{border-color:var(--text)}
+.h{display:block;width:100%;text-align:left;margin:6px 0 0;padding:9px 12px;font-weight:400;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hi{display:flex;gap:6px;margin-top:6px}.hi .h{margin:0;width:auto;min-width:0;flex:1}.hi .x{padding:0 14px}
+.npc{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:70;display:flex;gap:10px;align-items:center;max-width:min(320px,calc(100vw - 28px));padding:10px 14px;background:var(--panel);border:1px solid var(--border);border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.12);cursor:pointer;animation:slide .3s ease both}
+.npc .av{flex:none;width:38px;height:38px;display:grid;place-items:center;font-size:20px;border:2px solid;border-radius:50%;background:var(--code-bg)}
+.npc b{font-size:13px}.npc p{margin:1px 0 0;font-size:13px;line-height:1.4;color:var(--muted)}
+@keyframes slide{from{opacity:0;transform:translateY(8px)}}
+.al{cursor:pointer;font-size:12px;padding:3px 10px;font-weight:400}
+.foot{max-width:820px;margin:0 auto;padding:0 20px 40px;text-align:center;color:var(--muted);font-size:12px}
+@media(max-width:560px){header{padding:22px 14px 4px}main{padding:10px 12px 24px}.card{padding:16px}.grid2{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
+details summary{cursor:pointer;font-weight:600}details ol{margin:10px 0 0;padding-left:20px;color:var(--muted);font-size:13.5px;line-height:1.7}
+
+.sky{position:fixed;inset:0;z-index:-6;pointer-events:none;background:linear-gradient(180deg,var(--sky1),var(--sky2) 55%,var(--sky3))}
+.orb{position:absolute;right:11%;top:9%;width:96px;height:96px;border-radius:50%;background:radial-gradient(circle,var(--orb) 0 30%,transparent 66%);box-shadow:0 0 70px 16px color-mix(in srgb,var(--orb) 26%,transparent);animation:bob 14s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(14px)}}
+.cloud{position:absolute;left:-420px;width:380px;height:100px;border-radius:50%;background:var(--cloud);filter:blur(22px);animation:drift 150s linear infinite}
+.cloud.c1{top:13%}.cloud.c2{top:27%;width:480px;animation-duration:210s;animation-delay:-70s}.cloud.c3{top:6%;width:300px;animation-duration:260s;animation-delay:-150s}
+@keyframes drift{to{transform:translateX(calc(100vw + 900px))}}
+.land div{position:fixed;bottom:0;pointer-events:none;-webkit-mask-repeat:repeat-x;mask-repeat:repeat-x}
+.hill{left:0;width:calc(100% + 1600px);-webkit-mask-size:1600px 100%;mask-size:1600px 100%;animation:pan 120s linear infinite}
+.h1{z-index:-5;height:46vh;background:var(--hill1);--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 400' preserveAspectRatio='none'%3E%3Cpath d='M0,188.9 L25,183.1 L50,177.9 L75,173.8 L100,170.9 L125,169.5 L150,169.6 L175,171.0 L200,173.4 L225,176.4 L250,179.5 L275,182.2 L300,184.0 L325,184.4 L350,183.1 L375,179.8 L400,174.6 L425,167.5 L450,158.9 L475,149.1 L500,138.6 L525,128.0 L550,117.9 L575,108.9 L600,101.5 L625,96.0 L650,92.7 L675,91.6 L700,92.6 L725,95.5 L750,99.9 L775,105.3 L800,111.1 L825,116.9 L850,122.1 L875,126.2 L900,129.1 L925,130.5 L950,130.4 L975,129.0 L1000,126.6 L1025,123.6 L1050,120.5 L1075,117.8 L1100,116.0 L1125,115.6 L1150,116.9 L1175,120.2 L1200,125.4 L1225,132.5 L1250,141.1 L1275,150.9 L1300,161.4 L1325,172.0 L1350,182.1 L1375,191.1 L1400,198.5 L1425,204.0 L1450,207.3 L1475,208.4 L1500,207.4 L1525,204.5 L1550,200.1 L1575,194.7 L1600,188.9 L1600,400 L0,400Z'/%3E%3C/svg%3E");-webkit-mask-image:var(--m);mask-image:var(--m)}
+.h2{z-index:-4;height:36vh;background:var(--hill2);--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 400' preserveAspectRatio='none'%3E%3Cpath d='M0,205.3 L25,214.4 L50,221.0 L75,223.1 L100,219.9 L125,211.3 L150,198.2 L175,182.5 L200,166.5 L225,152.5 L250,142.3 L275,136.7 L300,135.5 L325,137.8 L350,141.8 L375,145.7 L400,147.9 L425,147.5 L450,144.5 L475,139.8 L500,135.1 L525,132.3 L550,133.1 L575,138.6 L600,148.7 L625,162.8 L650,178.9 L675,194.9 L700,208.3 L725,217.5 L750,221.2 L775,219.7 L800,213.8 L825,205.5 L850,196.6 L875,189.2 L900,184.3 L925,182.5 L950,183.0 L975,184.5 L1000,185.2 L1025,183.5 L1050,178.3 L1075,169.1 L1100,156.8 L1125,142.9 L1150,129.5 L1175,118.9 L1200,112.9 L1225,112.6 L1250,117.9 L1275,127.9 L1300,140.6 L1325,153.9 L1350,165.8 L1375,174.5 L1400,179.5 L1425,181.1 L1450,180.5 L1475,179.3 L1500,179.3 L1525,181.8 L1550,187.4 L1575,195.6 L1600,205.3 L1600,400 L0,400Z'/%3E%3C/svg%3E");-webkit-mask-image:var(--m);mask-image:var(--m);animation-duration:80s}
+.h3{z-index:-3;height:27vh;background:var(--hill3);--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 400' preserveAspectRatio='none'%3E%3Cpath d='M0,195.9 L25,197.7 L50,201.8 L75,207.7 L100,215.0 L125,222.7 L150,229.8 L175,235.5 L200,239.1 L225,239.9 L250,238.0 L275,233.7 L300,227.4 L325,220.1 L350,212.8 L375,206.3 L400,201.3 L425,198.5 L450,197.8 L475,199.1 L500,201.8 L525,205.0 L550,207.9 L575,209.5 L600,209.2 L625,206.5 L650,201.4 L675,194.1 L700,185.4 L725,176.0 L750,167.0 L775,159.3 L800,153.6 L825,150.4 L850,149.9 L875,151.8 L900,155.5 L925,160.3 L950,165.1 L975,169.1 L1000,171.5 L1025,171.9 L1050,170.3 L1075,166.8 L1100,162.0 L1125,156.9 L1150,152.3 L1175,149.1 L1200,148.1 L1225,149.6 L1250,153.9 L1275,160.4 L1300,168.8 L1325,178.0 L1350,187.1 L1375,195.1 L1400,201.4 L1425,205.4 L1450,206.9 L1475,206.3 L1500,204.1 L1525,201.0 L1550,198.1 L1575,196.1 L1600,195.9 L1600,400 L0,400Z'/%3E%3C/svg%3E");-webkit-mask-image:var(--m);mask-image:var(--m);animation-duration:55s}
+@keyframes pan{to{transform:translateX(-1600px)}}
+.grass{left:-5%;right:-5%;transform-origin:50% 100%;-webkit-mask-size:800px 100%;mask-size:800px 100%}
+.g1{z-index:-2;height:15vh;background:var(--grass1);--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 200' preserveAspectRatio='none'%3E%3Cpath d='M0,200 Q1,133 -3,66 Q4,133 7,200ZM6,200 Q7,126 6,51 Q10,126 13,200ZM12,200 Q13,129 27,57 Q16,129 19,200ZM18,200 Q19,126 27,51 Q22,126 25,200ZM24,200 Q25,139 13,78 Q28,139 31,200ZM30,200 Q31,143 43,86 Q34,143 37,200ZM36,200 Q37,157 45,114 Q40,157 43,200ZM42,200 Q43,170 59,139 Q46,170 49,200ZM48,200 Q49,163 40,125 Q52,163 55,200ZM54,200 Q55,149 58,98 Q58,149 61,200ZM60,200 Q61,157 61,114 Q64,157 67,200ZM66,200 Q67,138 58,76 Q70,138 73,200ZM72,200 Q73,136 68,72 Q76,136 79,200ZM78,200 Q79,172 90,144 Q82,172 85,200ZM84,200 Q85,159 86,118 Q88,159 91,200ZM90,200 Q91,155 84,110 Q94,155 97,200ZM96,200 Q97,148 90,96 Q100,148 103,200ZM102,200 Q103,168 95,136 Q106,168 109,200ZM108,200 Q109,133 116,66 Q112,133 115,200ZM114,200 Q115,145 107,89 Q118,145 121,200ZM120,200 Q121,165 109,129 Q124,165 127,200ZM126,200 Q127,173 121,145 Q130,173 133,200ZM132,200 Q133,159 126,118 Q136,159 139,200ZM138,200 Q139,162 136,124 Q142,162 145,200ZM144,200 Q145,153 139,105 Q148,153 151,200ZM150,200 Q151,138 167,76 Q154,138 157,200ZM156,200 Q157,130 165,59 Q160,130 163,200ZM162,200 Q163,160 156,119 Q166,160 169,200ZM168,200 Q169,129 163,57 Q172,129 175,200ZM174,200 Q175,148 172,96 Q178,148 181,200ZM180,200 Q181,172 180,143 Q184,172 187,200ZM186,200 Q187,146 180,92 Q190,146 193,200ZM192,200 Q193,164 189,127 Q196,164 199,200ZM198,200 Q199,169 197,137 Q202,169 205,200ZM204,200 Q205,154 219,107 Q208,154 211,200ZM210,200 Q211,134 217,68 Q214,134 217,200ZM216,200 Q217,173 224,145 Q220,173 223,200ZM222,200 Q223,130 233,59 Q226,130 229,200ZM228,200 Q229,151 219,102 Q232,151 235,200ZM234,200 Q235,153 234,106 Q238,153 241,200ZM240,200 Q241,153 244,106 Q244,153 247,200ZM246,200 Q247,128 245,56 Q250,128 253,200ZM252,200 Q253,161 256,122 Q256,161 259,200ZM258,200 Q259,143 269,85 Q262,143 265,200ZM264,200 Q265,162 254,123 Q268,162 271,200ZM270,200 Q271,157 259,113 Q274,157 277,200ZM276,200 Q277,125 276,50 Q280,125 283,200ZM282,200 Q283,147 271,94 Q286,147 289,200ZM288,200 Q289,138 302,75 Q292,138 295,200ZM294,200 Q295,146 294,92 Q298,146 301,200ZM300,200 Q301,149 307,97 Q304,149 307,200ZM306,200 Q307,172 309,144 Q310,172 313,200ZM312,200 Q313,170 323,140 Q316,170 319,200ZM318,200 Q319,161 326,122 Q322,161 325,200ZM324,200 Q325,160 316,120 Q328,160 331,200ZM330,200 Q331,157 345,114 Q334,157 337,200ZM336,200 Q337,143 336,86 Q340,143 343,200ZM342,200 Q343,140 342,80 Q346,140 349,200ZM348,200 Q349,139 345,78 Q352,139 355,200ZM354,200 Q355,143 346,86 Q358,143 361,200ZM360,200 Q361,135 372,70 Q364,135 367,200ZM366,200 Q367,149 382,98 Q370,149 373,200ZM372,200 Q373,154 362,108 Q376,154 379,200ZM378,200 Q379,145 369,90 Q382,145 385,200ZM384,200 Q385,160 383,119 Q388,160 391,200ZM390,200 Q391,140 398,80 Q394,140 397,200ZM396,200 Q397,150 389,99 Q400,150 403,200ZM402,200 Q403,151 399,102 Q406,151 409,200ZM408,200 Q409,128 414,56 Q412,128 415,200ZM414,200 Q415,167 412,134 Q418,167 421,200ZM420,200 Q421,129 419,58 Q424,129 427,200ZM426,200 Q427,153 420,106 Q430,153 433,200ZM432,200 Q433,168 441,135 Q436,168 439,200ZM438,200 Q439,163 450,126 Q442,163 445,200ZM444,200 Q445,129 442,57 Q448,129 451,200ZM450,200 Q451,142 444,84 Q454,142 457,200ZM456,200 Q457,127 446,53 Q460,127 463,200ZM462,200 Q463,168 470,135 Q466,168 469,200ZM468,200 Q469,139 469,77 Q472,139 475,200ZM474,200 Q475,171 470,141 Q478,171 481,200ZM480,200 Q481,126 488,51 Q484,126 487,200ZM486,200 Q487,151 501,101 Q490,151 493,200ZM492,200 Q493,157 495,113 Q496,157 499,200ZM498,200 Q499,131 500,62 Q502,131 505,200ZM504,200 Q505,164 494,127 Q508,164 511,200ZM510,200 Q511,132 500,64 Q514,132 517,200ZM516,200 Q517,141 515,82 Q520,141 523,200ZM522,200 Q523,160 515,119 Q526,160 529,200ZM528,200 Q529,126 535,52 Q532,126 535,200ZM534,200 Q535,165 543,129 Q538,165 541,200ZM540,200 Q541,147 532,93 Q544,147 547,200ZM546,200 Q547,162 548,124 Q550,162 553,200ZM552,200 Q553,149 545,98 Q556,149 559,200ZM558,200 Q559,169 574,138 Q562,169 565,200ZM564,200 Q565,146 562,92 Q568,146 571,200ZM570,200 Q571,164 573,127 Q574,164 577,200ZM576,200 Q577,133 592,66 Q580,133 583,200ZM582,200 Q583,162 587,124 Q586,162 589,200ZM588,200 Q589,144 592,87 Q592,144 595,200ZM594,200 Q595,129 606,57 Q598,129 601,200ZM600,200 Q601,153 604,105 Q604,153 607,200ZM606,200 Q607,155 604,110 Q610,155 613,200ZM612,200 Q613,143 613,85 Q616,143 619,200ZM618,200 Q619,164 610,127 Q622,164 625,200ZM624,200 Q625,149 639,97 Q628,149 631,200ZM630,200 Q631,139 624,77 Q634,139 637,200ZM636,200 Q637,133 640,65 Q640,133 643,200ZM642,200 Q643,151 636,102 Q646,151 649,200ZM648,200 Q649,167 652,134 Q652,167 655,200ZM654,200 Q655,156 659,111 Q658,156 661,200ZM660,200 Q661,138 676,75 Q664,138 667,200ZM666,200 Q667,141 666,81 Q670,141 673,200ZM672,200 Q673,169 686,137 Q676,169 679,200ZM678,200 Q679,150 689,100 Q682,150 685,200ZM684,200 Q685,135 694,70 Q688,135 691,200ZM690,200 Q691,171 703,141 Q694,171 697,200ZM696,200 Q697,153 696,106 Q700,153 703,200ZM702,200 Q703,137 713,74 Q706,137 709,200ZM708,200 Q709,130 705,60 Q712,130 715,200ZM714,200 Q715,142 711,83 Q718,142 721,200ZM720,200 Q721,129 731,57 Q724,129 727,200ZM726,200 Q727,154 725,108 Q730,154 733,200ZM732,200 Q733,131 726,62 Q736,131 739,200ZM738,200 Q739,136 754,71 Q742,136 745,200ZM744,200 Q745,172 748,144 Q748,172 751,200ZM750,200 Q751,138 763,75 Q754,138 757,200ZM756,200 Q757,157 755,113 Q760,157 763,200ZM762,200 Q763,130 759,60 Q766,130 769,200ZM768,200 Q769,143 766,86 Q772,143 775,200ZM774,200 Q775,141 783,81 Q778,141 781,200ZM780,200 Q781,130 794,59 Q784,130 787,200ZM786,200 Q787,150 786,100 Q790,150 793,200ZM792,200 Q793,155 801,110 Q796,155 799,200ZM798,200 Q799,151 810,101 Q802,151 805,200Z'/%3E%3C/svg%3E");-webkit-mask-image:var(--m);mask-image:var(--m);animation:sway 6s ease-in-out infinite alternate}
+.g2{z-index:-1;height:10vh;background:var(--grass2);--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 200' preserveAspectRatio='none'%3E%3Cpath d='M0,200 Q1,143 8,86 Q4,143 7,200ZM6,200 Q7,149 3,98 Q10,149 13,200ZM12,200 Q13,164 6,128 Q16,164 19,200ZM18,200 Q19,130 7,59 Q22,130 25,200ZM24,200 Q25,151 29,102 Q28,151 31,200ZM30,200 Q31,143 47,86 Q34,143 37,200ZM36,200 Q37,134 27,68 Q40,134 43,200ZM42,200 Q43,152 48,103 Q46,152 49,200ZM48,200 Q49,134 59,67 Q52,134 55,200ZM54,200 Q55,170 66,140 Q58,170 61,200ZM60,200 Q61,149 54,97 Q64,149 67,200ZM66,200 Q67,128 69,55 Q70,128 73,200ZM72,200 Q73,127 74,53 Q76,127 79,200ZM78,200 Q79,163 72,125 Q82,163 85,200ZM84,200 Q85,158 74,115 Q88,158 91,200ZM90,200 Q91,166 83,131 Q94,166 97,200ZM96,200 Q97,141 112,81 Q100,141 103,200ZM102,200 Q103,135 93,70 Q106,135 109,200ZM108,200 Q109,129 109,57 Q112,129 115,200ZM114,200 Q115,125 131,50 Q118,125 121,200ZM120,200 Q121,166 118,132 Q124,166 127,200ZM126,200 Q127,160 136,119 Q130,160 133,200ZM132,200 Q133,159 144,117 Q136,159 139,200ZM138,200 Q139,146 155,92 Q142,146 145,200ZM144,200 Q145,167 157,134 Q148,167 151,200ZM150,200 Q151,156 145,111 Q154,156 157,200ZM156,200 Q157,148 153,95 Q160,148 163,200ZM162,200 Q163,151 176,102 Q166,151 169,200ZM168,200 Q169,170 163,140 Q172,170 175,200ZM174,200 Q175,128 191,55 Q178,128 181,200ZM180,200 Q181,173 197,145 Q184,173 187,200ZM186,200 Q187,147 176,93 Q190,147 193,200ZM192,200 Q193,149 208,97 Q196,149 199,200ZM198,200 Q199,142 191,83 Q202,142 205,200ZM204,200 Q205,171 200,142 Q208,171 211,200ZM210,200 Q211,146 222,91 Q214,146 217,200ZM216,200 Q217,166 224,131 Q220,166 223,200ZM222,200 Q223,173 214,145 Q226,173 229,200ZM228,200 Q229,136 223,71 Q232,136 235,200ZM234,200 Q235,160 233,120 Q238,160 241,200ZM240,200 Q241,172 257,144 Q244,172 247,200ZM246,200 Q247,168 239,135 Q250,168 253,200ZM252,200 Q253,138 241,76 Q256,138 259,200ZM258,200 Q259,141 249,81 Q262,141 265,200ZM264,200 Q265,136 268,72 Q268,136 271,200ZM270,200 Q271,139 265,77 Q274,139 277,200ZM276,200 Q277,146 267,92 Q280,146 283,200ZM282,200 Q283,148 277,95 Q286,148 289,200ZM288,200 Q289,132 301,64 Q292,132 295,200ZM294,200 Q295,167 305,134 Q298,167 301,200ZM300,200 Q301,136 293,71 Q304,136 307,200ZM306,200 Q307,162 314,123 Q310,162 313,200ZM312,200 Q313,127 302,53 Q316,127 319,200ZM318,200 Q319,170 315,139 Q322,170 325,200ZM324,200 Q325,137 334,74 Q328,137 331,200ZM330,200 Q331,134 346,68 Q334,134 337,200ZM336,200 Q337,163 348,126 Q340,163 343,200ZM342,200 Q343,156 354,111 Q346,156 349,200ZM348,200 Q349,136 338,72 Q352,136 355,200ZM354,200 Q355,165 370,130 Q358,165 361,200ZM360,200 Q361,128 361,55 Q364,128 367,200ZM366,200 Q367,158 360,115 Q370,158 373,200ZM372,200 Q373,134 377,67 Q376,134 379,200ZM378,200 Q379,170 390,140 Q382,170 385,200ZM384,200 Q385,150 400,99 Q388,150 391,200ZM390,200 Q391,130 395,59 Q394,130 397,200ZM396,200 Q397,135 403,70 Q400,135 403,200ZM402,200 Q403,129 393,57 Q406,129 409,200ZM408,200 Q409,151 400,101 Q412,151 415,200ZM414,200 Q415,136 414,71 Q418,136 421,200ZM420,200 Q421,144 415,88 Q424,144 427,200ZM426,200 Q427,147 421,94 Q430,147 433,200ZM432,200 Q433,136 444,72 Q436,136 439,200ZM438,200 Q439,172 439,143 Q442,172 445,200ZM444,200 Q445,134 443,68 Q448,134 451,200ZM450,200 Q451,173 452,145 Q454,173 457,200ZM456,200 Q457,166 451,131 Q460,166 463,200ZM462,200 Q463,159 465,117 Q466,159 469,200ZM468,200 Q469,156 467,111 Q472,156 475,200ZM474,200 Q475,167 472,134 Q478,167 481,200ZM480,200 Q481,133 478,65 Q484,133 487,200ZM486,200 Q487,166 491,132 Q490,166 493,200ZM492,200 Q493,169 481,138 Q496,169 499,200ZM498,200 Q499,149 511,97 Q502,149 505,200ZM504,200 Q505,137 518,74 Q508,137 511,200ZM510,200 Q511,146 514,91 Q514,146 517,200ZM516,200 Q517,151 527,101 Q520,151 523,200ZM522,200 Q523,157 529,114 Q526,157 529,200ZM528,200 Q529,126 519,51 Q532,126 535,200ZM534,200 Q535,146 543,91 Q538,146 541,200ZM540,200 Q541,158 532,116 Q544,158 547,200ZM546,200 Q547,147 551,94 Q550,147 553,200ZM552,200 Q553,149 568,98 Q556,149 559,200ZM558,200 Q559,137 558,74 Q562,137 565,200ZM564,200 Q565,164 574,128 Q568,164 571,200ZM570,200 Q571,154 564,108 Q574,154 577,200ZM576,200 Q577,129 591,57 Q580,129 583,200ZM582,200 Q583,156 571,112 Q586,156 589,200ZM588,200 Q589,170 602,139 Q592,170 595,200ZM594,200 Q595,162 591,123 Q598,162 601,200ZM600,200 Q601,162 592,124 Q604,162 607,200ZM606,200 Q607,134 599,68 Q610,134 613,200ZM612,200 Q613,172 602,144 Q616,172 619,200ZM618,200 Q619,169 621,138 Q622,169 625,200ZM624,200 Q625,160 638,119 Q628,160 631,200ZM630,200 Q631,148 628,96 Q634,148 637,200ZM636,200 Q637,134 625,67 Q640,134 643,200ZM642,200 Q643,150 640,100 Q646,150 649,200ZM648,200 Q649,164 652,127 Q652,164 655,200ZM654,200 Q655,137 651,74 Q658,137 661,200ZM660,200 Q661,164 651,128 Q664,164 667,200ZM666,200 Q667,125 672,50 Q670,125 673,200ZM672,200 Q673,154 683,108 Q676,154 679,200ZM678,200 Q679,165 669,130 Q682,165 685,200ZM684,200 Q685,146 687,92 Q688,146 691,200ZM690,200 Q691,164 701,127 Q694,164 697,200ZM696,200 Q697,137 709,74 Q700,137 703,200ZM702,200 Q703,148 709,96 Q706,148 709,200ZM708,200 Q709,162 718,124 Q712,162 715,200ZM714,200 Q715,127 711,54 Q718,127 721,200ZM720,200 Q721,135 737,69 Q724,135 727,200ZM726,200 Q727,134 730,68 Q730,134 733,200ZM732,200 Q733,151 724,101 Q736,151 739,200ZM738,200 Q739,170 735,139 Q742,170 745,200ZM744,200 Q745,139 737,78 Q748,139 751,200ZM750,200 Q751,162 764,123 Q754,162 757,200ZM756,200 Q757,133 771,65 Q760,133 763,200ZM762,200 Q763,168 756,135 Q766,168 769,200ZM768,200 Q769,159 784,117 Q772,159 775,200ZM774,200 Q775,172 769,144 Q778,172 781,200ZM780,200 Q781,162 784,123 Q784,162 787,200ZM786,200 Q787,144 793,87 Q790,144 793,200ZM792,200 Q793,137 798,74 Q796,137 799,200ZM798,200 Q799,148 789,96 Q802,148 805,200Z'/%3E%3C/svg%3E");-webkit-mask-image:var(--m);mask-image:var(--m);animation:sway 4.5s ease-in-out -2s infinite alternate}
+@keyframes sway{from{transform:skewX(-2deg)}to{transform:skewX(2deg)}}
+#fx{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+#pile{position:fixed;inset:0;width:100%;height:100%;z-index:80;pointer-events:none}
+.pill{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+h1{background:linear-gradient(90deg,var(--text) 40%,var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent}
+.foot{text-shadow:0 1px 6px var(--bg)}
+.card{background:var(--glass);border:1px solid var(--edge);backdrop-filter:blur(11px) saturate(1.5);-webkit-backdrop-filter:blur(11px) saturate(1.5);box-shadow:inset 0 1px 0 var(--edge),inset 0 -1px 0 rgba(255,255,255,.06),var(--shadow)}
+.pill,.npc{background:var(--glass);border:1px solid var(--edge);backdrop-filter:blur(9px) saturate(1.5);-webkit-backdrop-filter:blur(9px) saturate(1.5);box-shadow:inset 0 1px 0 var(--edge)}
+input[type=password],input[type=text],select,textarea{background-color:var(--code-bg);border:1px solid var(--edge);box-shadow:inset 0 1px 4px rgba(0,0,0,.1)}
+.ghost{background:var(--code-bg);border:1px solid var(--edge);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:inset 0 1px 0 var(--edge)}
+.ghost:hover{background:color-mix(in srgb,var(--accent) 22%,var(--code-bg))}
+.seg{background:var(--code-bg);border:1px solid var(--edge)}
+.seg button.on{background:color-mix(in srgb,var(--accent) 34%,transparent);color:var(--text);box-shadow:inset 0 1px 0 var(--edge),0 0 0 1px color-mix(in srgb,var(--accent) 55%,transparent)}
+.codebox,.st,.chip,.bar,.h{background:var(--code-bg);border-color:var(--edge)}.codebar{border-color:var(--edge)}
+.go{box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 6px rgba(0,0,0,.12),0 12px 28px color-mix(in srgb,var(--accent) 35%,transparent)}
+@keyframes rise{from{opacity:0;transform:translateY(22px) scale(.985)}}
+@keyframes fadein{from{opacity:0}}
+header,main>*,#arch,.foot{animation:rise .75s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0)*80ms)}
+.fade,.st,.meta .chip,.al{animation:rise .5s cubic-bezier(.2,.7,.2,1) both}
+.stats .st:nth-child(2){animation-delay:90ms}.stats .st:nth-child(3){animation-delay:135ms}.stats .st:nth-child(4){animation-delay:180ms}.stats .st:nth-child(5){animation-delay:225ms}.stats .st:nth-child(6){animation-delay:270ms}.stats .st:nth-child(7){animation-delay:315ms}.stats .st:nth-child(8){animation-delay:360ms}.stats .st:nth-child(9){animation-delay:405ms}.meta .chip:nth-child(2){animation-delay:120ms}.meta .chip:nth-child(3){animation-delay:180ms}.meta .chip:nth-child(4){animation-delay:240ms}.meta .chip:nth-child(5){animation-delay:300ms}.meta .chip:nth-child(6){animation-delay:360ms}.meta .chip:nth-child(7){animation-delay:420ms}
+.sky,#fx{animation:fadein 2s ease both}
+.h1{animation:pan 120s linear infinite,fadein 2.2s ease both}.h2{animation:pan 80s linear infinite,fadein 2.2s ease both}.h3{animation:pan 55s linear infinite,fadein 2.2s ease both}
+.g1{animation:sway 6s ease-in-out infinite alternate,fadein 2.4s ease both}.g2{animation:sway 4.5s ease-in-out -2s infinite alternate,fadein 2.4s ease both}
+.card{transition:background .4s,border-color .4s,box-shadow .4s}
+.aurora{position:absolute;left:-10%;right:-10%;top:-8%;height:55%;opacity:var(--aur);mix-blend-mode:screen;filter:blur(26px);background:linear-gradient(100deg,transparent 8%,rgba(70,255,170,.6) 28%,rgba(70,210,255,.45) 48%,rgba(180,100,255,.5) 68%,transparent 88%);-webkit-mask-image:linear-gradient(transparent,#000 45%,transparent);mask-image:linear-gradient(transparent,#000 45%,transparent);animation:aur 16s ease-in-out infinite alternate}
+.aurora.a2{top:4%;height:40%;background:linear-gradient(80deg,transparent 15%,rgba(120,255,210,.45) 38%,rgba(110,150,255,.4) 60%,transparent 85%);animation-duration:23s;animation-direction:alternate-reverse}
+@keyframes aur{from{transform:translateX(-7%) skewX(-10deg) scaleY(.85)}to{transform:translateX(7%) skewX(10deg) scaleY(1.15)}}
+.trees{left:0;width:calc(100% + 1600px);height:34vh;z-index:-4;background:linear-gradient(180deg,var(--treetop),var(--tree) 62%);--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 300' preserveAspectRatio='none'%3E%3Cpath d='M110,167 L129,220 L91,220ZM110,192 L137,244 L83,244ZM110,217 L144,270 L76,270ZM110,242 L152,294 L68,294ZM107,292 h6 v8 h-6ZM166,173 L184,223 L148,223ZM166,197 L191,247 L141,247ZM166,221 L199,271 L133,271ZM166,244 L206,294 L126,294ZM163,292 h6 v8 h-6ZM250,134 L274,200 L226,200ZM250,166 L284,232 L216,232ZM250,197 L294,264 L206,264ZM250,229 L303,295 L197,295ZM247,292 h6 v8 h-6ZM278,121 L304,193 L252,193ZM278,155 L315,227 L241,227ZM278,189 L325,261 L231,261ZM278,224 L336,295 L220,295ZM275,292 h6 v8 h-6ZM362,175 L380,224 L344,224ZM362,198 L387,248 L337,248ZM362,222 L394,271 L330,271ZM362,245 L401,294 L323,294ZM359,292 h6 v8 h-6ZM418,64 L453,160 L383,160ZM418,110 L467,205 L369,205ZM418,155 L481,251 L355,251ZM418,201 L495,297 L341,297ZM415,292 h6 v8 h-6ZM446,99 L476,180 L416,180ZM446,138 L487,219 L405,219ZM446,176 L499,257 L393,257ZM446,215 L511,296 L381,296ZM443,292 h6 v8 h-6ZM502,70 L536,163 L468,163ZM502,114 L550,208 L454,208ZM502,159 L563,252 L441,252ZM502,203 L577,296 L427,296ZM499,292 h6 v8 h-6ZM558,132 L582,199 L534,199ZM558,164 L592,231 L524,231ZM558,196 L602,263 L514,263ZM558,228 L612,295 L504,295ZM555,292 h6 v8 h-6ZM642,50 L679,152 L605,152ZM642,98 L694,200 L590,200ZM642,147 L709,248 L575,248ZM642,195 L723,297 L561,297ZM639,292 h6 v8 h-6ZM670,123 L696,194 L644,194ZM670,157 L706,228 L634,228ZM670,191 L717,262 L623,262ZM670,224 L727,295 L613,295ZM667,292 h6 v8 h-6ZM754,107 L782,185 L726,185ZM754,144 L794,222 L714,222ZM754,181 L805,259 L703,259ZM754,218 L816,296 L692,296ZM751,292 h6 v8 h-6ZM810,55 L846,155 L774,155ZM810,102 L861,202 L759,202ZM810,150 L875,249 L745,249ZM810,197 L890,297 L730,297ZM807,292 h6 v8 h-6ZM838,181 L855,228 L821,228ZM838,203 L862,250 L814,250ZM838,225 L869,272 L807,272ZM838,248 L875,294 L801,294ZM835,292 h6 v8 h-6ZM894,161 L914,216 L874,216ZM894,187 L922,242 L866,242ZM894,213 L930,268 L858,268ZM894,240 L938,295 L850,295ZM891,292 h6 v8 h-6ZM922,65 L957,160 L887,160ZM922,110 L971,206 L873,206ZM922,156 L985,251 L859,251ZM922,201 L998,297 L846,297ZM919,292 h6 v8 h-6ZM950,111 L978,187 L922,187ZM950,147 L989,223 L911,223ZM950,183 L1000,259 L900,259ZM950,220 L1011,296 L889,296ZM947,292 h6 v8 h-6ZM1006,78 L1039,168 L973,168ZM1006,121 L1052,211 L960,211ZM1006,164 L1065,253 L947,253ZM1006,206 L1078,296 L934,296ZM1003,292 h6 v8 h-6ZM1034,161 L1054,216 L1014,216ZM1034,187 L1062,242 L1006,242ZM1034,213 L1070,268 L998,268ZM1034,240 L1078,295 L990,295ZM1031,292 h6 v8 h-6ZM1090,117 L1117,190 L1063,190ZM1090,152 L1127,226 L1053,226ZM1090,187 L1138,260 L1042,260ZM1090,222 L1149,296 L1031,296ZM1087,292 h6 v8 h-6ZM1118,102 L1147,182 L1089,182ZM1118,140 L1159,220 L1077,220ZM1118,178 L1170,258 L1066,258ZM1118,216 L1182,296 L1054,296ZM1115,292 h6 v8 h-6ZM1146,124 L1172,195 L1120,195ZM1146,158 L1182,228 L1110,228ZM1146,191 L1192,262 L1100,262ZM1146,225 L1203,295 L1089,295ZM1143,292 h6 v8 h-6ZM1202,51 L1239,152 L1165,152ZM1202,99 L1254,200 L1150,200ZM1202,147 L1268,249 L1136,249ZM1202,196 L1283,297 L1121,297ZM1199,292 h6 v8 h-6ZM1230,109 L1258,186 L1202,186ZM1230,146 L1269,222 L1191,222ZM1230,182 L1280,259 L1180,259ZM1230,219 L1292,296 L1168,296ZM1227,292 h6 v8 h-6ZM1258,175 L1276,224 L1240,224ZM1258,198 L1283,248 L1233,248ZM1258,222 L1290,271 L1226,271ZM1258,245 L1297,294 L1219,294ZM1255,292 h6 v8 h-6ZM1286,165 L1305,218 L1267,218ZM1286,190 L1313,244 L1259,244ZM1286,216 L1321,269 L1251,269ZM1286,241 L1329,295 L1243,295ZM1283,292 h6 v8 h-6ZM1370,155 L1391,213 L1349,213ZM1370,182 L1399,240 L1341,240ZM1370,210 L1408,267 L1332,267ZM1370,237 L1416,295 L1324,295ZM1367,292 h6 v8 h-6ZM1398,80 L1430,169 L1366,169ZM1398,122 L1443,211 L1353,211ZM1398,165 L1456,254 L1340,254ZM1398,207 L1469,296 L1327,296ZM1395,292 h6 v8 h-6ZM1454,155 L1475,213 L1433,213ZM1454,182 L1483,240 L1425,240ZM1454,210 L1492,267 L1416,267ZM1454,237 L1500,295 L1408,295ZM1451,292 h6 v8 h-6ZM1482,108 L1510,185 L1454,185ZM1482,145 L1521,222 L1443,222ZM1482,182 L1533,259 L1431,259ZM1482,218 L1544,296 L1420,296ZM1479,292 h6 v8 h-6Z'/%3E%3C/svg%3E");-webkit-mask-image:var(--m);mask-image:var(--m);-webkit-mask-size:1600px 100%;mask-size:1600px 100%;animation:pan 75s linear infinite,fadein 2.2s ease both}
+.drift{left:0;right:0;height:8vh;z-index:-1;background:linear-gradient(180deg,var(--snowA),var(--snowB));--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 200' preserveAspectRatio='none'%3E%3Cpath d='M0,77.8 L25,79.0 L50,83.4 L75,89.8 L100,96.0 L125,99.9 L150,99.6 L175,94.6 L200,85.7 L225,74.8 L250,64.5 L275,57.0 L300,53.5 L325,53.9 L350,57.0 L375,60.4 L400,62.2 L425,61.0 L450,56.6 L475,50.2 L500,44.0 L525,40.1 L550,40.4 L575,45.4 L600,54.3 L625,65.2 L650,75.5 L675,83.0 L700,86.5 L725,86.1 L750,83.0 L775,79.6 L800,77.8 L825,79.0 L850,83.4 L875,89.8 L900,96.0 L925,99.9 L950,99.6 L975,94.6 L1000,85.7 L1025,74.8 L1050,64.5 L1075,57.0 L1100,53.5 L1125,53.9 L1150,57.0 L1175,60.4 L1200,62.2 L1225,61.0 L1250,56.6 L1275,50.2 L1300,44.0 L1325,40.1 L1350,40.4 L1375,45.4 L1400,54.3 L1425,65.2 L1450,75.5 L1475,83.0 L1500,86.5 L1525,86.1 L1550,83.0 L1575,79.6 L1600,77.8 L1600,200 L0,200Z'/%3E%3C/svg%3E");-webkit-mask-image:var(--m);mask-image:var(--m);-webkit-mask-size:1600px 100%;mask-size:1600px 100%;animation:fadein 2.4s ease both}
+.garland{position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);height:34px;z-index:75;pointer-events:none;animation:fadein 2.4s ease .8s both}
+.garland svg{position:absolute;inset:0;width:100%;height:100%}
+.bulb{position:absolute;width:7px;height:10px;border-radius:50% 50% 45% 45%;background:var(--c);box-shadow:0 0 9px 3px var(--c);transform:translate(-50%,0);animation:twinkle 2.6s ease-in-out infinite alternate}
+@keyframes twinkle{from{opacity:.35}to{opacity:1}}
+header{padding-top:44px}@media(max-width:560px){header{padding-top:38px}}
+@property --ring{syntax:'<color>';inherits:false;initial-value:#ffd166}
+@keyframes lights{0%,100%{--ring:#ff6b6b}25%{--ring:#ffd166}50%{--ring:#6ee7a0}75%{--ring:#6ea8ff}}
+input[type=password],input[type=text],select,textarea{border:1.5px solid var(--edge);border-radius:16px;padding:13px 16px;background-color:var(--code-bg);box-shadow:inset 0 2px 6px rgba(10,30,60,.14),inset 0 -1px 0 rgba(255,255,255,.18),0 1px 0 rgba(255,255,255,.35);transition:box-shadow .25s,border-color .25s}
+input[type=password],input[type=text],textarea{background-image:linear-gradient(135deg,rgba(255,255,255,.22),rgba(255,255,255,0) 45%)}
+select{padding-right:40px}
+:is(input,select,textarea):hover{border-color:color-mix(in srgb,var(--accent2) 70%,#fff)}
+:is(input[type=password],input[type=text],select,textarea):focus{border-color:var(--ring);animation:lights 7s linear infinite;box-shadow:0 0 0 3px color-mix(in srgb,var(--ring) 28%,transparent),0 0 22px 2px color-mix(in srgb,var(--ring) 40%,transparent),inset 0 2px 6px rgba(10,30,60,.12)}
+::placeholder{color:color-mix(in srgb,var(--muted) 72%,transparent);font-style:italic}
+label:not(.chk)::before,.lbl::before{content:"❄";margin-right:7px;color:var(--accent2);text-shadow:0 0 8px var(--accent2)}
+input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;border-radius:8px;border:1.5px solid var(--edge);background:var(--code-bg);display:grid;place-content:center;cursor:pointer;transition:all .2s;box-shadow:inset 0 2px 5px rgba(10,30,60,.14)}
+input[type=checkbox]:checked{background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent;box-shadow:0 0 14px color-mix(in srgb,var(--accent) 50%,transparent)}
+input[type=checkbox]:checked::before{content:"❄";color:#fff;font-size:13px;line-height:1}
+.chk input{width:22px;height:22px}
+.card,.pill{position:relative}
+main{gap:26px}
+.card::before,.pill::before,.npc::before{content:"";position:absolute;left:14px;right:14px;top:-13px;height:17px;pointer-events:none;background:linear-gradient(180deg,#fff,#d3e3f6);--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 40' preserveAspectRatio='none'%3E%3Cpath d='M0,14.0 L8,11.5 L16,11.9 L24,15.0 L32,20.7 L40,24.8 L48,28.9 L56,26.5 L64,22.0 L72,19.5 L80,17.6 L88,20.9 L96,22.9 L104,26.3 L112,26.8 L120,26.6 L128,27.5 L136,28.0 L144,30.9 L152,33.9 L160,38.3 L168,41.2 L176,37.3 L184,33.8 L192,26.6 L200,23.4 L208,22.1 L216,20.6 L224,23.7 L232,24.1 L240,20.9 L248,19.0 L256,18.9 L264,17.7 L272,21.1 L280,23.7 L288,26.4 L296,23.1 L304,19.8 L312,14.2 L320,11.2 L328,12.6 L336,15.7 L344,21.1 L352,25.7 L360,28.5 L368,28.6 L376,28.0 L384,30.6 L392,31.5 L400,35.6 L408,37.9 L416,36.1 L424,33.5 L432,28.7 L440,23.7 L448,21.3 L456,24.2 L464,25.2 L472,30.9 L480,30.3 L488,28.7 L496,27.8 L504,23.1 L512,22.9 L520,22.6 L528,24.4 L536,23.4 L544,19.9 L552,13.4 L560,11.3 L568,8.5 L576,10.4 L584,15.5 L592,23.0 L600,27.4 L608,28.6 L616,27.3 L624,27.5 L632,25.5 L640,26.7 L648,28.7 L656,32.3 L664,29.5 L672,29.3 L680,25.7 L688,23.6 L696,24.2 L704,29.7 L712,33.0 L720,37.2 L728,37.8 L736,34.6 L744,30.0 L752,25.8 L760,23.0 L768,20.9 L776,20.0 L784,21.0 L792,18.7 L800,13.1 L800,40 L0,40Z'/%3E%3C/svg%3E");-webkit-mask-image:var(--m);mask-image:var(--m);-webkit-mask-repeat:repeat-x;mask-repeat:repeat-x;-webkit-mask-size:800px 100%;mask-size:800px 100%;-webkit-mask-position:0 100%;mask-position:0 100%;transform-origin:50% 100%;animation:pileup 45s cubic-bezier(.2,.6,.3,1) both}
+.pill::before,.npc::before{left:9px;right:9px;top:-6px;height:8px}
+@keyframes pileup{from{transform:scaleY(.12)}to{transform:scaleY(1)}}
+.card::after{content:"";position:absolute;left:18px;right:18px;bottom:-12px;height:13px;pointer-events:none;background:linear-gradient(180deg,rgba(240,248,255,.92),rgba(190,215,245,.7));--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 40' preserveAspectRatio='none'%3E%3Cpath d='M-2,0 L6,22 L14,0ZM26,0 L31,16 L36,0ZM41,0 L50,35 L59,0ZM56,0 L64,18 L72,0ZM84,0 L92,36 L100,0ZM100,0 L108,18 L116,0ZM137,0 L141,30 L145,0ZM173,0 L178,20 L183,0ZM205,0 L214,22 L223,0ZM236,0 L241,13 L246,0ZM258,0 L262,9 L266,0ZM272,0 L280,24 L288,0ZM287,0 L296,32 L305,0ZM313,0 L322,33 L331,0ZM334,0 L339,17 L344,0ZM365,0 L374,15 L383,0ZM409,0 L413,21 L417,0ZM446,0 L451,16 L456,0Z'/%3E%3C/svg%3E");-webkit-mask-image:var(--i);mask-image:var(--i);-webkit-mask-repeat:repeat-x;mask-repeat:repeat-x;-webkit-mask-size:480px 100%;mask-size:480px 100%;animation:fadein 2s ease .6s both}
+.adorn{position:absolute;height:0;pointer-events:none}
+.adorn svg{display:block;overflow:visible;width:100%;height:50px}
+.bl{animation:twinkle 2.4s ease-in-out infinite alternate}
+#profBg{position:fixed;inset:0;z-index:90;background:rgba(6,12,28,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:fadein .3s ease both}
+#prof{position:fixed;inset:0;margin:auto;z-index:100;width:min(720px,calc(100% - 24px));height:fit-content;max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;animation:pop .35s cubic-bezier(.2,.8,.2,1) both;box-shadow:0 24px 70px rgba(0,0,0,.4),inset 0 1px 0 var(--edge)}
+#prof::before,#prof::after{display:none}
+#prof{background:var(--glass),color-mix(in srgb,var(--bg) 62%,transparent)}
+@keyframes pop{from{opacity:0;transform:translateY(16px) scale(.97)}}
+.labgrid{display:grid;gap:18px;margin-top:6px}@media(min-width:760px){.labgrid{grid-template-columns:1fr 1fr}}
+#cOut,#sDetPre{padding:12px 14px;max-height:340px;overflow:auto;white-space:pre-wrap;word-break:break-word;font:13px/1.5 var(--mono)}
+.sio{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.sio{grid-template-columns:1fr}}
+.adorn svg .lg{stroke:#7a4a22;stroke-width:1.6;stroke-linecap:round;transform-box:fill-box;transform-origin:50% 0;animation:leg .42s ease-in-out infinite alternate}
+.adorn svg .lg.o{animation-delay:-.21s}
+@keyframes leg{from{transform:rotate(-32deg)}to{transform:rotate(32deg)}}
+.adorn svg .bd{animation:bob .42s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-1.4px)}}
+.adorn svg .dr.a{animation:ra 7s linear infinite}
+.adorn svg .dr.b{animation:rb 7s linear infinite;opacity:0}
+@keyframes ra{0%{transform:translateX(0);opacity:1}48%{transform:translateX(60px);opacity:1}49%,100%{transform:translateX(60px);opacity:0}}
+@keyframes rb{0%,50%{transform:translateX(60px);opacity:0}51%{transform:translateX(60px);opacity:1}99%{transform:translateX(0);opacity:1}100%{transform:translateX(0);opacity:0}}
+@media(prefers-reduced-motion:reduce){.adorn svg .dr.b{display:none}.adorn svg .dr.a{opacity:1}}
+.fog{position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:0;transition:opacity 1.2s}
+.fog i{position:absolute;left:-30%;width:160%;height:45%;background:radial-gradient(ellipse at 50% 50%,color-mix(in srgb,var(--sky3) 55%,#fff) 0,transparent 65%);filter:blur(18px);animation:fogdrift 40s ease-in-out infinite alternate}
+.fog i:nth-child(1){bottom:4%}.fog i:nth-child(2){bottom:28%;animation-duration:55s;animation-direction:alternate-reverse;opacity:.7}
+@keyframes fogdrift{to{transform:translateX(18%)}}
+html[data-weather="fog"] .fog{opacity:.95}html[data-weather="blizzard"] .fog{opacity:.45}
+.sky{transition:filter 1s}.aurora,.orb{transition:opacity 1s}
+html[data-weather="rain"] .sky{filter:brightness(.74) saturate(.75)}
+html[data-weather="rain"] .aurora,html[data-weather="fog"] .aurora,html[data-weather="blizzard"] .aurora{opacity:0}
+html[data-weather="rain"] .orb{opacity:0}html[data-weather="fog"] .orb,html[data-weather="blizzard"] .orb{opacity:.3}
+.tint{position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:0;transition:opacity 1.2s}
+.orb{transition:opacity 1s,top 1s,width 1s,height 1s}
+html[data-weather="blood"] .tint{opacity:1;background:radial-gradient(ellipse at 74% 14%,rgba(255,50,40,.38),rgba(110,0,10,.5) 72%)}
+html[data-weather="sunset"] .tint{opacity:1;background:linear-gradient(180deg,rgba(255,110,70,.28),rgba(255,190,110,.4) 70%)}
+html[data-weather="storm"] .tint{opacity:1;background:rgba(20,28,50,.35)}
+html[data-weather="hail"] .tint{opacity:1;background:rgba(40,55,80,.25)}
+html[data-weather="blood"] .sky{filter:brightness(.55) sepia(.8) hue-rotate(-40deg) saturate(2.2)}
+html[data-weather="storm"] .sky{filter:brightness(.5) saturate(.7)}
+html[data-weather="hail"] .sky{filter:brightness(.68) saturate(.7)}
+html[data-weather="meteor"] .sky,html[data-weather="aurora"] .sky{filter:brightness(.52)}
+html[data-weather="sunset"] .sky{filter:hue-rotate(-28deg) saturate(1.6) brightness(1.05)}
+html[data-weather="aurora"] .aurora{opacity:1;filter:blur(18px) saturate(1.7)}
+html[data-weather="storm"] .aurora,html[data-weather="blood"] .aurora,html[data-weather="meteor"] .aurora,html[data-weather="hail"] .aurora,html[data-weather="sunset"] .aurora{opacity:0}
+html[data-weather="blood"] .orb{opacity:1;width:150px;height:150px;background:radial-gradient(circle,#ff2a2a 0 32%,#a00000 58%,transparent 70%);box-shadow:0 0 120px 44px rgba(255,20,20,.45)}
+html[data-weather="sunset"] .orb{opacity:1;top:40%;width:140px;height:140px;background:radial-gradient(circle,#ffd27a 0 34%,#ff7a3d 60%,transparent 70%);box-shadow:0 0 110px 36px rgba(255,120,60,.5)}
+html[data-weather="storm"] .orb,html[data-weather="hail"] .orb,html[data-weather="aurora"] .orb{opacity:0}
+html[data-weather="meteor"] .orb{opacity:.5}
+.wmenu{position:fixed;z-index:110;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));box-sizing:border-box;gap:6px;padding:10px;border-radius:18px;width:min(310px,calc(100vw - 24px));background:var(--glass),color-mix(in srgb,var(--bg) 72%,transparent);border:1px solid var(--edge);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 18px 50px rgba(0,0,0,.4);animation:pop .25s ease both}
+.wmenu button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;font-size:20px;line-height:1.2;background:var(--code-bg);border:1px solid var(--edge);border-radius:12px;color:var(--text)}
+.wmenu button span{font:600 11px/1.2 inherit;color:var(--muted);text-align:center}.wmenu button.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 24%,var(--code-bg))}
+.nav{max-width:820px;margin:8px auto 0;padding:0 20px;display:flex;gap:8px;flex-wrap:wrap}.nav .pill{cursor:pointer;color:var(--text)}.nav .pill.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 26%,var(--panel))}
+#sDetPre{max-height:260px;margin:0;font:12.5px/1.5 var(--mono)}
+.qz{margin:12px 0;padding:12px;border:1px solid var(--edge);border-radius:14px;background:var(--code-bg)}
+.qz label{display:flex;gap:8px;align-items:center;margin:6px 0;font-weight:400;color:var(--text);cursor:pointer;font-size:14px}
+.qz label::before{content:none}.qz input{width:auto;accent-color:var(--accent)}
+#refCode{display:block;counter-reset:l;min-width:max-content;padding-right:16px}
+.help details{margin:0 0 10px}.help details>*:not(summary){color:var(--muted);font-size:13.5px;line-height:1.7}.help ul,.help ol{margin:8px 0 0;padding-left:20px}
+</style>
+</head>
+<body>
+<div class="sky" aria-hidden="true"><div class="aurora"></div><div class="aurora a2"></div><div class="orb"></div><i class="cloud c1"></i><i class="cloud c2"></i><i class="cloud c3"></i></div>
+<div class="land" aria-hidden="true"><div class="hill h1"></div><div class="hill h2"></div><div class="trees"></div><div class="hill h3"></div><div class="grass g1"></div><div class="grass g2"></div><div class="drift"></div></div>
+<div class="tint" aria-hidden="true"></div>
+<div class="fog" aria-hidden="true"><i></i><i></i></div>
+<canvas id="fx" aria-hidden="true"></canvas><canvas id="pile" aria-hidden="true"></canvas>
+
+<header>
+  <div class="logo">C++</div>
+  <div class="title"><h1>C++ Solver</h1><p>Условие задачи → решение на C++ с объяснением · <span id="ny"></span></p></div>
+  <button type="button" class="pill" id="profBtn">👤 <span id="profName">V</span></button>
+  <button type="button" class="pill" id="themeBtn" aria-label="Сменить тему">🌓</button>
+  <button type="button" class="pill" id="weatherBtn" aria-label="Сменить погоду" title="Погода">❄️</button>
+  <button type="button" class="pill" id="soundBtn" aria-label="Звук" title="Звук">🔕</button>
+  <div class="pill" id="conn"><i></i><span id="connText">Не подключено</span></div>
+</header>
+
+<nav class="nav" id="nav" aria-label="Страницы"><button type="button" class="pill on" data-p="solve">🧠 Решатель</button><button type="button" class="pill" data-p="comp">⚙️ Компилятор</button><button type="button" class="pill" data-p="prac">🎯 Практика</button><button type="button" class="pill" data-p="help">📖 Инструкция</button></nav>
+<main id="pageSolve">
+  <section class="card hidden" id="prof" role="dialog" aria-modal="true" aria-label="Профиль">
+    <div class="codebar" style="border:0;padding:0 0 12px;gap:10px;flex-wrap:nowrap"><div class="seg" id="profTabs" style="flex:1;max-width:360px"><button type="button" class="on" data-t="stats">Профиль</button><button type="button" data-t="hist">История <span id="histCount"></span></button></div><button type="button" class="ghost" id="profX" aria-label="Закрыть">✕</button></div>
+    <div id="tabStats">
+    <div class="field" style="align-items:center">
+      <div class="logo" id="ava" style="flex:none">V</div>
+      <input type="text" id="pName" maxlength="24" placeholder="Ваше имя" autocomplete="off">
+      <input type="text" id="pLim" inputmode="numeric" style="max-width:110px" title="Дневной лимит токенов" autocomplete="off">
+    </div>
+    <p class="hint" id="lvl"></p>
+    <div class="row" id="themes" style="margin:0 0 4px"></div>
+    <div class="stats" id="stats"></div>
+    <div class="bar"><i id="barI"></i></div>
+    <p class="hint" id="barT"></p>
+    <div class="chart" id="chart"></div>
+    <div class="meta" id="badges" style="margin:14px 0 0"></div>
+    <span class="lbl" style="margin-top:16px">Союзники</span><div class="meta" id="allies"></div>
+    <div class="row"><button type="button" class="ghost" id="pExp">Экспорт</button><button type="button" class="ghost" id="pImp">Импорт</button><button type="button" class="ghost" id="pRst">Сбросить</button><input type="file" id="pFile" accept=".json" class="hidden"></div>
+    </div>
+    <div id="tabHist" class="hidden">
+      <div class="codebar" style="border:0;padding:0 0 6px"><span class="lbl" style="margin:0">История · повтор бесплатный</span><button type="button" class="ghost" id="histClr">Очистить</button></div>
+      <input type="text" id="hq" placeholder="Поиск по истории…" autocomplete="off" style="margin-bottom:6px">
+      <div id="hist"></div>
+    </div>
+  </section>
+  <section class="card" aria-label="ИИ">
+    <span class="lbl">ИИ-решатель · Groq gpt-oss-120b</span>
+    <div class="stack hidden" id="effortWrap" style="margin-top:0">
+      <span class="lbl">Глубина размышления</span>
+      <div class="seg" id="effort"><button type="button" data-v="low" class="on">Быстро</button><button type="button" data-v="medium">Баланс</button><button type="button" data-v="high">Глубоко</button></div>
+    </div>
+    <p class="hint">Запросы к ИИ идут через сервер сайта. Ключ хранится на сервере и другим пользователям не виден. Режим «Без ИИ» работает без сервера.</p>
+  </section>
+
+  <section class="card" aria-label="Условие задачи">
+    <label for="task">Условие задачи</label>
+    <textarea id="task" placeholder="Пример: дан массив из n целых чисел, найдите максимальную сумму подмассива без двух соседних элементов..."></textarea>
+    <p class="hint" id="cnt"></p>
+    <div class="row" style="margin-top:10px"><button type="button" class="ghost" id="ex">🎲 Пример задачи</button><button type="button" class="ghost" id="paste">📋 Вставить</button><button type="button" class="ghost" id="split">✂️ Выделить примеры</button><button type="button" class="ghost" id="clr">🗑 Очистить</button><button type="button" class="ghost" id="shareBtn">🔗 Ссылка на условие</button></div>
+    <div class="stack"><span class="lbl">Режим</span>
+      <div class="seg" id="mode"><button type="button" data-v="full" class="on">Решение</button><button type="button" data-v="code">Только код</button><button type="button" data-v="fast">Оптимально</button><button type="button" data-v="local">Без ИИ</button></div><select id="lib" style="margin-top:10px" aria-label="Готовые задачи"></select><p class="hint">«Без ИИ» ищет решение в встроенной базе классических задач — ключ и токены не нужны.</p></div>
+    <label class="chk"><input type="checkbox" id="personaOn" checked> Объяснять голосом персонажа (+≈50 токенов)</label>
+    <label class="chk"><input type="checkbox" id="eco"> 💸 Эконом-режим: быстрое размышление, без голоса, ответ короче</label>
+    <div class="stack sio"><div><label for="sampleIn">Пример ввода</label><textarea id="sampleIn" spellcheck="false" style="min-height:90px"></textarea></div><div><label for="sampleOut">Пример вывода</label><textarea id="sampleOut" spellcheck="false" style="min-height:90px"></textarea></div></div>
+  </section>
+
+  <button type="button" class="go" id="solve">Решить задачу</button>
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <section class="card hidden" id="result" aria-label="Решение">
+    <div class="meta" id="meta"></div>
+    <div class="codebox">
+      <div class="codebar"><span>main.cpp</span><span><button type="button" class="ghost hidden" id="undo">↩️ Прошлая версия</button> <button type="button" class="ghost" id="ed">✏️ Править</button> <button type="button" class="ghost" id="fm" aria-label="Меньше">A−</button> <button type="button" class="ghost" id="fp" aria-label="Больше">A+</button> <button type="button" class="ghost" id="dl">Скачать</button> <button type="button" class="ghost" id="copy">Скопировать код</button></span></div>
+      <pre><code id="code" tabindex="0"></code></pre>
+      <textarea id="edit" class="hidden" spellcheck="false" autocapitalize="off" autocorrect="off" style="display:block;border:0;border-radius:0;min-height:280px;line-height:1.6;white-space:pre;overflow:auto;tab-size:4"></textarea>
+    </div>
+    <div style="margin-top:18px"><span class="lbl" id="explLbl">Объяснение</span><div class="expl" id="expl"></div></div>
+    <div class="row" id="refine"><button type="button" class="ghost" data-q="Оптимизируй решение по скорости и памяти, верни полный код.">⚡ Оптимизировать</button><button type="button" class="ghost" data-q="Найди возможные баги и граничные случаи, исправь и верни полный код.">🐞 Найти баги</button><button type="button" class="ghost" data-q="Добавь краткие комментарии к коду, верни полный код.">💬 Комментарии</button><button type="button" class="ghost" data-q="Объясни решение подробнее по шагам, затем верни тот же код.">📖 Подробнее</button></div>
+    <p class="hint hidden" id="sampleRes" style="font-weight:600"></p>
+    <div class="row"><button type="button" class="ghost hidden" id="fixBtn">🛠 Починить через ИИ</button></div>
+  </section>
+  <section class="card hidden" id="tests" aria-label="Тесты">
+    <span class="lbl">Тесты от ИИ: ввод → ожидаемый вывод</span>
+    <p class="hint" style="margin:0 0 10px">Один запрос к ИИ: он придумывает тесты для вашей задачи (граничные и особые случаи) и считает ожидаемый вывод. Решение прогоняется на них через онлайн-компилятор.</p>
+    <div class="row" style="margin-top:0;align-items:center"><label for="sN" style="margin:0">тестов</label><input type="text" id="sN" inputmode="numeric" value="6" style="width:70px" autocomplete="off"><button type="button" class="ghost" id="sGen">🧠 Сгенерировать тесты (ИИ)</button><button type="button" class="ghost" id="sRun">▶ Прогнать на моём решении</button><button type="button" class="ghost" id="sClr">Очистить</button><button type="button" class="ghost" id="repBtn">📄 Отчёт (.md)</button></div>
+    <p class="hint" id="sSum"></p><div id="sList"></div>
+    <div id="sDetail" class="hidden" style="margin-top:10px"><div class="codebox"><pre id="sDetPre"></pre></div><div class="row"><button type="button" class="ghost" id="sOpen">⚙️ Открыть в компиляторе</button></div></div>
+    <p class="hint" id="tStatus"></p>
+  </section>
+  </main>
+<main id="pageComp" class="hidden">
+  <section class="card" aria-label="Компилятор">
+    <span class="lbl">Компилятор C++ · GCC -O2, C++17</span>
+    <div class="labgrid">
+      <div>
+        <label for="cCode">Код программы</label>
+        <textarea id="cCode" spellcheck="false" autocapitalize="off" placeholder="Вставьте сюда код на C++…" style="min-height:340px"></textarea>
+        <div class="row"><button type="button" class="ghost" id="cPaste">📋 Вставить код</button><button type="button" class="ghost" id="cFromSolve">📥 Код из решателя</button><button type="button" class="ghost" id="cClr">🗑 Очистить</button></div>
+      </div>
+      <div>
+        <label for="cIn">Входные данные (stdin) — ваши</label>
+        <textarea id="cIn" spellcheck="false" placeholder="Введите входные данные для программы…" style="min-height:120px"></textarea>
+        <div class="row"><button type="button" class="ghost" id="cFromSample">📥 Пример из условия</button><select id="cTest" style="max-width:260px"><option value="">— подставить тест от ИИ —</option></select></div>
+        <label for="cExp" style="margin-top:14px">Ожидаемый вывод (необязательно)</label>
+        <textarea id="cExp" spellcheck="false" style="min-height:70px"></textarea>
+        <div class="row"><select id="jlang" style="max-width:170px"><option value="54">GCC 9.2.0</option><option value="105">GCC 14.1.0</option></select><input type="text" id="jurl" placeholder="Judge0: https://ce.judge0.com" autocomplete="off" spellcheck="false" style="flex:1;min-width:160px"></div>
+        <div class="row"><button type="button" class="ghost" id="cRun">▶ Скомпилировать и запустить</button></div>
+        <div class="meta" id="cMeta" style="margin:12px 0 8px"></div>
+        <div class="codebox"><pre id="cOut">Здесь появится результат: код вставляется слева, входные данные справа.</pre></div>
+        <p class="hint" id="cStatus">Код и входные данные отправляются на сервер Judge0 (время и память), запасные — wandbox.org и godbolt.org.</p>
+      </div>
+    </div>
+  </section>
+</main>
+<main id="pagePrac" class="hidden">
+  <section class="card">
+    <label for="lvl2">Уровень сложности</label>
+    <select id="lvl2"><option value="лёгкий (новичок: циклы, условия, массивы)">★☆☆ Лёгкий</option><option value="средний (строки, STL, сортировки, рекурсия)" selected>★★☆ Средний</option><option value="сложный (структуры данных, графы, динамическое программирование)">★★★ Сложный</option></select>
+  </section>
+  <section class="card">
+    <span class="lbl">Практика</span>
+    <button type="button" class="ghost" id="pGen">🎯 Выдать задачу</button>
+    <div id="pTask" class="hidden">
+      <h3 id="pTitle" style="margin:16px 0 8px"></h3><div class="expl" id="pStm" style="white-space:pre-wrap"></div>
+      <label for="mine" style="margin-top:14px">Ваше решение</label>
+      <textarea id="mine" spellcheck="false" autocapitalize="off" placeholder="// пишите код здесь" style="min-height:220px"></textarea>
+      <div class="row"><button type="button" class="ghost" id="pChk">✅ Проверить моё решение</button><button type="button" class="ghost" id="pRef">💡 Показать эталон</button><button type="button" class="ghost" id="pRun">⚙️ В компилятор</button></div>
+      <div id="pRes" class="hidden" style="margin-top:14px"></div>
+    </div>
+    <p class="hint" id="pStat"></p>
+  </section>
+  <section class="card">
+    <span class="lbl">Тест · 5 вопросов по C++</span>
+    <button type="button" class="ghost" id="qGen">📝 Начать тест</button>
+    <div id="qBox"></div><p class="hint" id="qRes" style="font-weight:600"></p>
+  </section>
+</main>
+<main id="pageHelp" class="hidden">
+  <section class="card help">
+    <span class="lbl">Инструкция</span>
+    <details open><summary>1. Быстрый старт</summary><ol><li>Ключ вводить не нужно: ИИ работает через сервер сайта.</li><li>На странице «Решатель» вставьте условие и нажмите «Решить задачу».</li><li>Получите код на C++ с подсветкой и объяснением. «Скопировать код» копирует решение, «Компилятор» — запускает его.</li></ol></details>
+    <details><summary>2. Решатель</summary><p>Чем подробнее условие (формат ввода и вывода, ограничения, примеры), тем точнее решение. После решения код сам проверяется на примере, а кнопка «Сгенерировать тесты» прогонит его на тестах от ИИ.</p></details>
+    <details><summary>3. История и профиль</summary><p>В профиле (👤) хранятся последние 50 решений, статистика и токены. Клик по записи открывает задачу и решение заново, без трат токенов. Всё хранится только в вашем браузере.</p></details>
+    <details><summary>4. Компилятор</summary><ol><li>Вставьте код (Tab ставит отступ в 4 пробела) и входные данные stdin.</li><li>Выберите версию GCC и при желании свой адрес Judge0.</li><li>Нажмите «Скомпилировать и запустить»: появятся вывод, ошибки, время и память. Если Judge0 недоступен, сайт сам пробует Wandbox и Godbolt.</li></ol></details>
+    <details><summary>5. Практика и тест</summary><p>Выберите уровень, нажмите «Выдать задачу», напишите решение и нажмите «Проверить моё решение» или посмотрите эталон. «Начать тест» создаёт 5 вопросов по C++ с проверкой ответов.</p></details>
+    <details><summary>6. Работа без ИИ</summary><p>Режим «Без ИИ» ищет решение во встроенной базе типовых задач и не требует сервера.</p></details>
+    <details><summary>7. Если что-то не работает</summary><ul><li>Нет связи: запустите <code>node server.js</code> и откройте http://localhost:3000 (не как файл). Отключите VPN или блокировщик рекламы.</li><li>Ошибка 429: превышен лимит Groq или лимит запросов сайта, подождите минуту.</li><li>Ошибка 401: ключ в файле .env неверный или отозван.</li></ul></details>
+  </section>
+</main>
+<div id="profBg" class="hidden" aria-hidden="true"></div>
+<aside class="npc hidden" id="npc" role="status"><div class="av" id="npcAv"></div><div><b id="npcN"></b><p id="npcT"></p></div></aside>
+<details class="card" id="arch" style="max-width:820px;margin:0 auto 18px;width:calc(100% - 40px)"><summary>Как это устроено</summary>
+<ol><li><b>LLM</b> — один запрос на задачу: решение и короткое объяснение голосом случайного персонажа.</li>
+<li><b>Экономия токенов</b> — кэш повторных задач, режим «Только код», лимиты ответа, счётчик расхода в профиле.</li>
+<li><b>Компилятор</b> — отдельная страница: вставляете код и свои входные данные, GCC -O2 C++17 запускается через онлайн-API (wandbox, запасной — godbolt).</li>
+<li><b>Тесты</b> — один запрос к ИИ: граничные и особые случаи с ожидаемым выводом; решение прогоняется на них, результат кэшируется.</li>
+<li><b>Проверка на примере</b> — после решения код сам запускается на примере из условия и сверяется с примером вывода. Если вместо «3» программа печатает «3.00000», код правится автоматически.</li>
+<li><b>Доработка</b> — кнопки «Оптимизировать», «Найти баги», «Комментарии», «Подробнее» продолжают диалог с текущим кодом.</li>
+<li>История, профиль и статистика хранятся только на этом устройстве.</li></ol></details>
+<footer class="foot">Запросы к ИИ идут через сервер сайта, ключ хранится на сервере, код при запуске — на Judge0 / wandbox.org / godbolt.org · Профиль и история хранятся только на этом устройстве<br>⌨️ Alt+R — запуск · Alt+C — копировать код · Alt+H — история · Alt+P — профиль · Alt+W — погода · Alt+T — тема</footer>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const MODEL = "openai/gpt-oss-120b";
+// Адрес прокси (Cloudflare Worker). Пусто — тот же сайт (локальный node server.js).
+const API = "";
+const PV = { groq: { n: "Groq" } };
+let prov = "groq";
+const dflt = () => MODEL;
+const PREFERRED = ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "llama-3.3-70b-versatile", "qwen/qwen3-32b"];
+const NON_CHAT = /whisper|tts|guard|safeguard|orpheus|embed|playai|compound|moderation/i;
+const SYSTEM_PROMPT =
+  "Эксперт по олимпиадному C++. Ответ строго: 1) объяснение по-русски, 2-4 предложения + асимптотика; " +
+  "2) один компактный код в ```cpp ``` (C++17, stdin/stdout, без лишних комментариев). Вывод — строго в формате примера вывода: целые числа печатай целыми (никаких .0, fixed, setprecision), дробные — с тем же числом знаков, что в примере. Больше ничего.";
+// Лимит ответа зависит от глубины размышления (Groq резервирует его в TPM).
+const MAX_TOK = { low: 1200, medium: 2500, high: 5000 };
+const MODES = {
+  full: { p: SYSTEM_PROMPT, k: 1 },
+  code: { p: "Эксперт по олимпиадному C++. Ответь ТОЛЬКО одним компактным кодом в ```cpp ``` (C++17, stdin/stdout). Вывод строго как в примере: целые числа печатай целыми (без .0, fixed, setprecision). Без текста.", k: .6 },
+  fast: { p: SYSTEM_PROMPT + " Приоритет: лучшая асимптотика и граничные случаи.", k: 1 }
+};
+
+let models = [];
+let effort = "low";
+let editing = false, current = "", mode = "full", spent = 0;
+
+/* ---------- Утилиты ---------- */
+const escapeHtml = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+const rank = (id) => { const i = PREFERRED.indexOf(id); return i < 0 ? 99 : i; };
+const isOss = () => true;
+
+function setStatus(text, cls) { const el = $("status"); el.textContent = text; el.className = cls || ""; }
+function setConn(cls, text) { $("conn").className = "pill " + cls; $("connText").textContent = text; }
+const keyOk = () => true;
+const getKey = () => "server";
+
+function store(fn) { try { return fn(); } catch (e) { return null; } }
+
+/* ---------- Разбор ответа ---------- */
+function clean(t) {
+  t = t.replace(/<think>[\s\S]*?<\/think>/g, "").replace(/\r\n/g, "\n");
+  // Разворачиваем \n только если весь ответ пришёл одной строкой (иначе сломаем "\n" внутри кода).
+  if (!t.includes("\n") && t.includes("\\n")) t = t.replace(/\\n/g, "\n").replace(/\\t/g, "\t");
+  return t.replace(/[ \t]+$/gm, "").replace(/\n{3,}/g, "\n\n").trim();
+}
+
+function parseAnswer(raw) {
+  const text = clean(raw);
+  const blocks = [...text.matchAll(/```[\w+#-]*\n?([\s\S]*?)(?:```|$)/g)];
+  if (!blocks.length) return { code: text, expl: "" };
+  const main = blocks.reduce((a, b) => (b[1].length > a[1].length ? b : a));
+  return { code: main[1].trim(), expl: text.replace(main[0], "").replace(/\n{3,}/g, "\n\n").trim() };
+}
+
+/* ---------- Подсветка C++ (один проход по токенам) ---------- */
+const KW = new Set("if else for while do switch case default break continue return goto const constexpr static inline struct class enum union namespace using template typename public private protected virtual override new delete this nullptr true false try catch throw operator sizeof typedef".split(" "));
+const TY = new Set("int long short char bool float double void auto unsigned signed size_t int8_t int16_t int32_t int64_t uint8_t uint16_t uint32_t uint64_t string vector map set multiset multimap unordered_map unordered_set pair tuple queue stack deque priority_queue array bitset list ll".split(" "));
+const STD = new Set(["std", "cin", "cout", "cerr", "endl"]);
+
+function highlightCpp(code) {
+  const re = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|(^[ \t]*#[^\n]*)|(\b0[xX][\da-fA-F']+[uUlL]*|\b\d[\d']*(?:\.\d+)?(?:[eE][+-]?\d+)?[fFuUlL]*)|([A-Za-z_]\w*)/gm;
+  const wrap = (c, t) => escapeHtml(t).split("\n").map((s) => `<span class="${c}">${s}</span>`).join("\n");
+  let out = "", last = 0, m;
+  while ((m = re.exec(code))) {
+    out += escapeHtml(code.slice(last, m.index));
+    let c = null;
+    if (m[1]) c = "cmt"; else if (m[2]) c = "str"; else if (m[3]) c = "pre"; else if (m[4]) c = "num";
+    else { const w = m[5]; c = KW.has(w) ? "kw" : TY.has(w) ? "typ" : STD.has(w) ? "std" : code[re.lastIndex] === "(" ? "fn" : null; }
+    out += c ? wrap(c, m[0]) : escapeHtml(m[0]);
+    last = re.lastIndex;
+  }
+  out += escapeHtml(code.slice(last));
+  return out.split("\n").map((l) => `<span class="ln">${l || " "}</span>`).join("");
+}
+
+/* ---------- Мини-markdown для объяснения ---------- */
+function inline(p) {
+  const esc = escapeHtml(p.replace(/^#{1,6}\s*(.+)$/gm, "**$1**"))
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/`([^`\n]+)`/g, "<code>$1</code>");
+  let html = "", list = false;
+  for (const raw of esc.split("\n")) {
+    const l = raw.trim(), li = l.match(/^(?:[-*•]|\d+[.)])\s+(.*)/);
+    if (li) { if (!list) { html += "<ul>"; list = true; } html += `<li>${li[1]}</li>`; }
+    else { if (list) { html += "</ul>"; list = false; } if (l) html += `<p>${l}</p>`; }
+  }
+  return html + (list ? "</ul>" : "");
+}
+function renderMd(t) {
+  return t.split(/```[\w+#-]*\n?([\s\S]*?)```/).map((p, i) => i % 2 ? `<pre class="mini">${escapeHtml(p.trim())}</pre>` : inline(p)).join("");
+}
+
+function copyText(text) {
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+  return new Promise((ok, no) => {
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.style.cssText = "position:fixed;opacity:0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy") ? ok() : no(); } catch (e) { no(e); } finally { ta.remove(); }
+  });
+}
+
+/* ---------- Модели: автоопределение ---------- */
+function chosen() { return MODEL; }
+
+function updateEffort() { $("effortWrap").classList.toggle("hidden", !isOss(chosen())); }
+
+async function detect(silent) {
+  setConn("busy", "Проверяю сервер…");
+  try {
+    const r = await fetch(API + "/api/health"), j = await r.json(); if (!r.ok || !j.ok) throw new Error("no");
+    setConn("ok", "Groq · gpt-oss-120b");
+  } catch (e) {
+    setConn("err", "ИИ недоступен");
+    if (!silent) setStatus("Сервер ИИ недоступен: запустите node server.js и откройте http://localhost:3000.", "error");
+  }
+  updateEffort();
+}
+
+/* ---------- Запрос к Groq ---------- */
+function friendly(res, j) {
+  const msg = (j && j.error && j.error.message) || "";
+  const s = res.status;
+  if (s === 401) return "Ключ на сервере недействителен (401): владельцу сайта нужно обновить .env.";
+  if (s === 403) return "Доступ запрещён (возможна блокировка региона или ключа). " + msg;
+  if (s === 413) return "Слишком длинное условие — сократите текст.";
+  if (s === 429) { const w = res.headers.get("retry-after"); return "Лимит запросов " + PV[prov].n + (w ? `, подождите ${w} с.` : ". Подождите немного."); }
+  if (s >= 500) return PV[prov].n + " временно недоступен — повторите через минуту.";
+  return msg.slice(0, 260) || "Ошибка HTTP " + s;
+}
+const isModelErr = (e) => (e.status === 404 || e.status === 400) && /model|decommission|not.?found|does not exist/i.test((e.code || "") + " " + e.message);
+
+async function llm(model, messages, maxTok, temp, eff) {
+  const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 90000);
+  try {
+    const res = await fetch(API + "/api/chat", { method: "POST", signal: ctl.signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages, max_tokens: maxTok, temperature: temp, reasoning_effort: eff || effort }) });
+    if (!res.ok) { let j = null; try { j = await res.json(); } catch (e) {} throw Object.assign(new Error(friendly(res, j)), { status: res.status, code: j && j.error && j.error.code }); }
+    return await res.json();
+  } catch (e) {
+    if (e.name === "AbortError") throw new Error("Таймаут: ИИ не ответил за 90 секунд.");
+    if (e instanceof TypeError) throw new Error("Нет связи с сервером сайта. Запустите node server.js и откройте http://localhost:3000.");
+    throw e;
+  } finally { clearTimeout(to); }
+}
+async function chat(model, key, task, extra = []) {
+  const mt = Math.round((isOss(model) ? MAX_TOK[effort] : 2500) * (extra.length ? 1 : MODES[mode].k) * ($("eco").checked ? 0.6 : 1));
+  return llm(model, [{ role: "system", content: (extra.length ? SYSTEM_PROMPT : MODES[mode].p) + ($("personaOn").checked && (extra.length || mode !== "code") ? voice(persona) : "") }, { role: "user", content: task }, ...extra], mt, 0.2);
+}
+
+const D = () => new Date().toISOString().slice(0, 10);
+const DEF = () => ({ name: "V", limit: 20000, solved: 0, hits: 0, prompt: 0, comp: 0, saved: 0, ms: 0, days: {}, modes: {}, theme: 0, fs: 13 });
+let P = Object.assign(DEF(), store(() => JSON.parse(localStorage.getItem("cs_prof"))) || {});
+const f = (n) => (n >= 1e4 ? (n / 1e3).toFixed(1) + "k" : String(Math.round(n)));
+const today = () => P.days[D()] || 0;
+const THEMES = [["#4f8def", "#9cc7ff"], ["#7c8cff", "#c0c8ff"], ["#2fb5b5", "#9be8e8"], ["#e0679f", "#f4b9d4"], ["#e8a43c", "#f7d9a0"]];
+const streak = () => { let n = 0; for (let i = 0; i < 365; i++) { if (P.days[new Date(Date.now() - i * 864e5).toISOString().slice(0, 10)]) n++; else if (i) break; } return n; };
+const EX = ["Дан массив из n чисел. Найдите наибольшую сумму непрерывного подотрезка. n ≤ 2·10^5.",
+  "Дана строка s. Найдите длину наибольшей подстроки без повторяющихся символов.",
+  "Граф из n вершин и m рёбер с неотрицательными весами. Найдите кратчайшие расстояния от вершины 1 до всех остальных.",
+  "Сколькими способами можно разменять сумму N монетами номиналов a1..ak? Ответ по модулю 1e9+7."];
+const LV = [[0, "Бродяга"], [3, "Нетраннер"], [10, "Соло"], [25, "Фиксер"], [60, "Корпорат"], [150, "Легенда Найт-Сити"]];
+const CH = {
+  jackie: { n: "Джеки Уэллс", e: "💪", c: "#ff2b5c", at: 0, u: "Cyberpunk 2077", v: "эмоциональный и тёплый, зовёт собеседника «V» и «амиго», иногда вставляет испанские слова.",
+    ok: ["Вот это дело, V! Чисто, как у лучшего рипера.", "Огонь, амиго! Решение что надо."],
+    err: ["Эй, бывает. Давай ещё разок, амиго.", "Спокойно, V. Проверь ключ и повтори."],
+    tip: ["Не гони, V: прочитай условие дважды.", "Хороший план — половина дела, амиго."] },
+  judy: { n: "Джуди Альварес", e: "💙", c: "#00f0ff", at: 3, u: "Cyberpunk 2077", v: "спокойная девушка-технарь, говорит про нейросети и брейнданс, чуть саркастична.",
+    ok: ["Красиво собрано. Хоть сейчас в брейнданс.", "Чистый код. Мне нравится."],
+    err: ["Сбой связи. Проверь VPN и ключ, потом повтори.", "Сигнал пропал. Попробуем снова."],
+    tip: ["Следи за граничными случаями: n = 1, пустой ввод.", "Проверь тесты до отправки — потом дороже."] },
+  slark: { n: "Сларк", e: "🐟", c: "#2dd4bf", at: 5, u: "Dota 2", v: "хитрый мурлок-вор, говорит коротко, про тени, кражу и скрытность, иногда хихикает.",
+    ok: ["Сларк тихо украл баги. Никто не заметил.", "Тень в коде — и ошибок нет."],
+    err: ["Сларка заметили… Вернёмся из тени и повторим.", "Сбой. Отступаем и пробуем снова."],
+    tip: ["Действуй тихо: меньше токенов — меньше следов.", "Укради лишние строки, оставь суть."] },
+  panam: { n: "Панам Палмер", e: "🏜️", c: "#fcee0a", at: 10, u: "Cyberpunk 2077", v: "резкая и прямая кочевница, говорит про дорогу, семью и пустоши.",
+    ok: ["Крепкое решение. Едем дальше.", "Сработало — как надо, без лишнего груза."],
+    err: ["Дорога перекрыта. Проверь лимиты и повтори.", "Не вышло. Соберись и ещё раз."],
+    tip: ["Лишние токены — как лишний груз в пустошах. Режь.", "Режим «Только код» экономит топливо."] },
+  jesse: { n: "Джесси Пинкман", e: "🧪", c: "#38bdf8", at: 15, u: "Breaking Bad", v: "много «йо», «чувак» и «наука!», эмоциональный, на «ты».",
+    ok: ["Йо, чувак, это чистая работа! Почти 99% чистоты.", "Йо, наука рулит! Код — огонь."],
+    err: ["Чувак, полный косяк. Давай попробуем ещё раз.", "Йо, всё накрылось. Проверь ключ и повторим."],
+    tip: ["Чувак, не лезь в код без тестов.", "Главное — чистота: проверь граничные случаи."] },
+  heisenberg: { n: "Хайзенберг", e: "🎩", c: "#a3a3a3", at: 20, u: "Breaking Bad", v: "холодный надменный химик, говорит о чистоте, точности и контроле, спокойно-угрожающий.",
+    ok: ["Это не удача, а химия. Код безупречен.", "Чистота превыше всего. Решение чистое."],
+    err: ["Ошибка в расчётах. Пересчитай и повтори.", "Неприемлемо. Проверь ключ и запусти заново."],
+    tip: ["Точность — всё. Проверь граничные случаи.", "Никогда не оставляй код без проверки."] },
+  delamain: { n: "Деламейн", e: "🚕", c: "#39ff14", at: 25, u: "Cyberpunk 2077", v: "вежливый ИИ-таксист, формальный стиль, предлагает «оценить поездку».",
+    ok: ["Поездка завершена безупречно. Оцените сервис.", "Пункт назначения достигнут. Благодарю."],
+    err: ["Приношу извинения: маршрут временно недоступен.", "Возникла непредвиденная задержка."],
+    tip: ["Рекомендую сначала проверить асимптотику.", "Кэш истории — самый экономный маршрут."] },
+  arthas: { n: "Артас", e: "⚔️", c: "#a5b4fc", at: 40, u: "Warcraft / Dota 2", v: "пафосный принц Лордерона, говорит о долге, свете и тьме, королевским слогом.",
+    ok: ["Победа за тобой. Решение достойно короля.", "Холодный расчёт. Код безупречен."],
+    err: ["Поражение… но король не отступает. Ещё раз.", "Тьма сгустилась. Проверь ключ и повтори."],
+    tip: ["Цена силы — токены. Трать их с умом.", "Даже король проверяет граничные случаи."] },
+  johnny: { n: "Джонни Сильверхенд", e: "🎸", c: "#ff9a3c", at: 60, u: "Cyberpunk 2077", v: "циничный рокер-бунтарь, сарказм, зовёт собеседника «корпо», без жёсткого мата.",
+    ok: ["Неплохо, корпо-кодер. Почти не стыдно.", "Ладно, это было круто. Не зазнавайся."],
+    err: ["Ха. Даже ИИ иногда лажает. Давай заново.", "Система сдохла. Бывает."],
+    tip: ["Не доверяй чужому коду. Особенно моему.", "Если что-то работает — не трогай."] },
+  axe: { n: "Акс", e: "🪓", c: "#ef4444", at: 4, u: "Dota 2", v: "громогласный прямолинейный воин, говорит коротко и воинственно, рубит сплеча и считает ошибки врагами.",
+    ok: ["Победа! Баги порублены в куски.", "Вот это удар! Код — в самое сердце."],
+    err: ["Промах! Бьём ещё раз.", "Враг силён. Проверь ключ и в атаку снова."],
+    tip: ["Бей по главному: оптимизируй самое узкое место.", "Не пори горячку — сначала разведка условия."] },
+  saul: { n: "Сол Гудман", e: "⚖️", c: "#f59e0b", at: 8, u: "Breaking Bad", v: "болтливый пронырливый адвокат, говорит быстро и с юмором, как в рекламе, называет собеседника «клиент».",
+    ok: ["Клиент, дело выиграно! Звоните Солу, когда нужен чистый код.", "Всё законно, никаких улик — и ни одного бага."],
+    err: ["Небольшая юридическая неувязка. Устраним и повторим.", "Клиент, без паники: ошибка — это просто спорный пункт."],
+    tip: ["Всегда читай мелкий шрифт — то есть условие задачи.", "Хороший адвокат проверяет граничные случаи заранее."] },
+  pudge: { n: "Пудж", e: "🍖", c: "#84cc16", at: 12, u: "Dota 2", v: "кровожадный мясник с крюком, грубоватый юморист, любит свежее мясо, шутит про разделку и крюки, без мата.",
+    ok: ["Свежее мясо! Решение отличное, хе-хе.", "Хороший улов. Баги разделаны."],
+    err: ["Крюк промахнулся. Закидываем снова.", "Мясо протухло. Проверь ключ и повтори."],
+    tip: ["Бей наверняка: сначала проверь граничные случаи.", "Хороший крюк точен. Хороший код тоже."] },
+  thrall: { n: "Тралл", e: "🌩️", c: "#c2410c", at: 18, u: "Warcraft", v: "мудрый вождь орков и шаман, говорит с достоинством о духах стихий, чести и Орде.",
+    ok: ["Духи довольны. Решение достойно Орды.", "Честная работа, воин. Для Орды!"],
+    err: ["Стихии неспокойны. Повторим обряд.", "Нет победы без неудач. Проверь ключ и вперёд."],
+    tip: ["Сила — в ясности цели. Читай условие внимательно.", "Береги токены, как воду в пустыне."] },
+  hank: { n: "Хэнк Шрейдер", e: "🔍", c: "#10b981", at: 22, u: "Breaking Bad", v: "громкий добродушный агент DEA, шутит, любит минералы, называет собеседника «приятель» и расследует баги как дела.",
+    ok: ["Попался, баг! Отличная работа, приятель.", "Дело закрыто! Код чистый, как отчёт агента."],
+    err: ["Улики не сходятся. Проверь ключ и пробуем снова.", "Ничего, приятель, и не такие дела раскрывали."],
+    tip: ["Дело решают мелочи — проверь граничные случаи.", "Следуй за уликами: смотри на вывод программы."] },
+  invoker: { n: "Инвокер", e: "🔮", c: "#a78bfa", at: 30, u: "Dota 2", v: "всезнающий высокомерный маг, говорит торжественно о заклинаниях, комбинациях и древних знаниях.",
+    ok: ["Элегантная комбинация. Заклинание сработало.", "Знание — сила. Код безупречен."],
+    err: ["Заклинание сорвалось. Повторите ритуал.", "Комбинация неверна. Проверьте ключ."],
+    tip: ["Мудрый маг знает: порядок действий решает всё.", "Сначала асимптотика, затем реализация."] },
+  gus: { n: "Гус Фринг", e: "🍗", c: "#eab308", at: 35, u: "Breaking Bad", v: "безупречно вежливый холодный бизнесмен, говорит тихо, взвешенно и с полным самообладанием.",
+    ok: ["Превосходно. Работа выполнена без единой лишней детали.", "Благодарю. Именно такого качества я и ожидал."],
+    err: ["Нежелательное отклонение от плана. Исправьте его.", "Терпение. Проверьте ключ и повторите попытку."],
+    tip: ["Порядок и дисциплина важнее скорости.", "Лишние токены — лишние риски."] },
+  illidan: { n: "Иллидан", e: "😈", c: "#22c55e", at: 50, u: "Warcraft", v: "высокомерный охотник на демонов, говорит резко и надменно, с сарказмом, о жертвах и силе.",
+    ok: ["Неплохо. Почти достойно моего внимания.", "Вот и результат. Не зазнавайтесь."],
+    err: ["Вы не готовы к такому коду. Проверьте ключ.", "Слабо. Пробуйте снова."],
+    tip: ["Сила требует жертв — убери лишний код.", "Гонись не за красотой, а за правильностью."] }
+};
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+let persona = "jackie";
+const voice = (k) => ` Объяснение пиши от лица персонажа «${CH[k].n}» (${CH[k].u}): ${CH[k].v} Говори строго в его манере речи, без мата. Код оставь обычным.`;
+let npcT;
+function say(k, kind) {
+  const open = Object.keys(CH).filter((x) => P.solved >= CH[x].at), c = CH[k || pick(open)];
+  $("npcAv").textContent = c.e; $("npcAv").style.borderColor = c.c; $("npcN").textContent = c.n; $("npcN").style.color = c.c; $("npcT").textContent = pick(c[kind]);
+  $("npc").classList.remove("hidden"); clearTimeout(npcT); npcT = setTimeout(() => $("npc").classList.add("hidden"), 7000);
+}
+function saveP() { store(() => localStorage.setItem("cs_prof", JSON.stringify(P))); renderProf(); }
+function renderProf() {
+  $("allies").innerHTML = Object.keys(CH).sort((a, b) => CH[a].at - CH[b].at).map((k) => { const on = P.solved >= CH[k].at; return `<button type="button" class="chip al${on ? "" : " off"}" data-k="${k}">${CH[k].e} ${CH[k].n}${on ? "" : " 🔒" + CH[k].at}</button>`; }).join("");
+  const tot = P.prompt + P.comp, n = Math.max(1, P.solved), lv = LV.filter((x) => P.solved >= x[0]), nxt = LV[lv.length];
+  $("profName").textContent = P.name; $("ava").textContent = P.name[0].toUpperCase();
+  const th = THEMES[P.theme] || THEMES[0], rs = document.documentElement.style;
+  rs.setProperty("--accent", th[0]); rs.setProperty("--accent2", th[1]); $("code").parentElement.style.fontSize = $("edit").style.fontSize = P.fs + "px";
+  $("themes").innerHTML = THEMES.map((t, i) => `<button type="button" class="sw${i === P.theme ? " on" : ""}" data-i="${i}" style="background:linear-gradient(135deg,${t[0]},${t[1]})" aria-label="Тема ${i + 1}"></button>`).join("");
+  $("lvl").textContent = lv[lv.length - 1][1] + (nxt ? ` · до «${nxt[1]}» ещё ${nxt[0] - P.solved} реш.` : " · максимум");
+  $("stats").innerHTML = [["Решено", P.solved], ["Из кэша", P.hits], ["Токенов всего", f(tot)], ["Сегодня", f(today())],
+    ["Сэкономлено", f(P.saved)], ["Ср. токенов", f(tot / n)], ["Вход / выход", f(P.prompt) + "/" + f(P.comp)], ["Ср. время", (P.ms / n / 1000).toFixed(1) + " с"], ["Серия дней", streak()]]
+    .map((x) => `<div class="st"><b>${x[1]}</b><span>${x[0]}</span></div>`).join("");
+  const pc = Math.min(100, (today() / P.limit) * 100);
+  $("barI").style.width = pc + "%"; $("barT").textContent = `Дневной бюджет: ${today()} из ${P.limit} токенов (${Math.round(pc)}%)`;
+  $("barT").style.color = pc >= 100 ? "var(--err)" : "";
+  const days = [...Array(7)].map((_, i) => { const d = new Date(Date.now() - (6 - i) * 864e5).toISOString().slice(0, 10); return [d.slice(5), P.days[d] || 0]; });
+  const mx = Math.max(1, ...days.map((x) => x[1]));
+  $("chart").innerHTML = days.map((x) => `<div title="${x[1]}"><i style="height:${Math.round((x[1] / mx) * 60)}px"></i>${x[0]}</div>`).join("");
+  $("badges").innerHTML = [["🚀 Первый джек-ин", P.solved >= 1], ["🔟 10 решений", P.solved >= 10], ["♻️ 5 из кэша", P.hits >= 5],
+    ["💰 10k эдди сэкономлено", P.saved >= 1e4], ["🧠 Все импланты", Object.keys(P.modes).length >= 3], ["🔥 50k токенов", tot >= 5e4], ["📅 Серия 3 дня", streak() >= 3]]
+    .map((x) => `<span class="chip${x[1] ? "" : " off"}">${x[0]}</span>`).join("");
+}
+
+function setEdit(on) {
+  editing = on;
+  if (on) $("edit").value = current; else { $("code").innerHTML = highlightCpp(current); if (cur) { cur.code = current; saveHist(); } }
+  $("edit").classList.toggle("hidden", !on); $("code").parentElement.classList.toggle("hidden", on);
+  $("ed").textContent = on ? "✅ Готово" : "✏️ Править";
+  if (on) $("edit").focus();
+}
+
+function show(code, expl, chips, item) {
+  if (editing) setEdit(false);
+  if (!skipUndo && current.trim() && code !== current) { undoStack.push({ code: current, expl: cur && cur.expl, item: cur }); if (undoStack.length > 10) undoStack.shift(); $("undo").classList.remove("hidden"); }
+  const o = (expl || "").match(/O\([^)]{1,20}\)/); if (o) chips = [...chips, o[0]];
+  chips = [...chips, code.split("\n").length + " строк"];
+  cur = item || null;
+  const w = item && CH[item.who]; $("explLbl").textContent = w ? `Объясняет: ${w.e} ${w.n}` : "Объяснение"; $("explLbl").style.color = w ? w.c : "";
+  current = code;
+  $("code").innerHTML = highlightCpp(code);
+  $("expl").innerHTML = expl ? renderMd(expl) : "<p>Объяснение не запрошено или не выделено.</p>";
+  $("meta").innerHTML = chips.filter(Boolean).map((x) => `<span class="chip">${escapeHtml(x)}</span>`).join("");
+  $("result").classList.remove("hidden"); $("tests").classList.remove("hidden");
+  for (const id of ["meta", "code", "expl"]) { const e = $(id); e.classList.remove("fade"); void e.offsetWidth; e.classList.add("fade"); }
+  $("result").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+let hist = store(() => JSON.parse(localStorage.getItem("cs_hist"))) || [];
+let cur = null;
+function persist() {
+  for (let k = 0; k < 4; k++) {
+    try { localStorage.setItem("cs_hist", JSON.stringify(hist)); return; } catch (e) { hist = hist.slice(0, Math.max(5, hist.length - 10)); }
+  }
+}
+function renderHist() {
+  const q = $("hq").value.trim().toLowerCase();
+  $("histCount").textContent = hist.length ? "(" + hist.length + ")" : "";
+  $("hist").innerHTML = hist.map((h, i) => [h, i]).filter(([h]) => !q || (h.t + " " + (h.task || "")).toLowerCase().includes(q))
+    .map(([h, i]) => {
+      const d = h.ts ? new Date(h.ts).toLocaleString("ru", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) + " · " : "";
+      return `<div class="hi"><button type="button" class="ghost h" data-i="${i}">${escapeHtml(d + h.t)}</button><button type="button" class="ghost x" data-d="${i}" aria-label="Удалить">✕</button></div>`;
+    }).join("");
+}
+function saveHist() { persist(); renderHist(); }
+
+async function solve(follow) {
+  if (!follow) fmtTried = false;
+  if (follow && !current) return;
+  if (!follow && (mode === "local" || !keyOk(getKey()))) return solveLocal(mode !== "local");
+  const key = getKey(), task = $("task").value.trim();
+  if (!keyOk(key)) return setStatus("Вставьте API-ключ в блоке подключения.", "error");
+  if (!task) return setStatus("Напишите условие задачи.", "error");
+  const sIn = $("sampleIn").value.trim(), sOut = $("sampleOut").value.trim();
+  const q = (task + (sIn ? "\nПример ввода:\n" + sIn : "") + (sOut ? "\nПример вывода:\n" + sOut : "")).replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").slice(0, 6000);
+  const id = mode + "|" + q + (follow ? "|" + follow : ""), hit = hist.find((h) => h.id === id);
+  if (hit) { P.hits++; P.saved += hit.tok || 0; saveP(); show(hit.code, hit.expl, [hit.model, "из кэша · 0 токенов"], hit); return setStatus("Готово из кэша — токены не потрачены.", "ok"); }
+
+  if (today() >= P.limit && !confirm("Дневной лимит токенов исчерпан. Продолжить?")) return;
+  persona = follow && cur && cur.who ? cur.who : pick(Object.keys(CH));
+  const btn = $("solve");
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Решаю…';
+  if (!models.length) await detect(true);
+  const first = chosen();
+  const queue = [first, ...models.filter((m) => m !== first)].slice(0, 2);
+  const t0 = Date.now();
+  const tick = setInterval(() => setStatus(`Думаю… ${Math.round((Date.now() - t0) / 1000)} с`, ""), 500);
+  setStatus("Отправляю задачу…", "");
+
+  try {
+    let data = null, used = "", lastErr = null;
+    for (const m of queue) {
+      try { data = await chat(m, key, q, follow ? [{ role: "assistant", content: "```cpp\n" + current + "\n```" }, { role: "user", content: follow }] : []); used = m; break; }
+      catch (e) { lastErr = e; if (!isModelErr(e)) throw e; }
+    }
+    if (!data) throw lastErr || new Error("Не удалось получить ответ.");
+
+    const ch = data.choices && data.choices[0];
+    const text = ch && ch.message && ch.message.content;
+    if (!text || !text.trim()) throw new Error("Пустой ответ: модель израсходовала лимит на размышления. Выберите «Быстро».");
+
+    const { code, expl } = parseAnswer(text);
+    const u = data.usage || {}, sec = ((Date.now() - t0) / 1000).toFixed(1);
+    spent += u.total_tokens || 0;
+    P.solved++; P.prompt += u.prompt_tokens || 0; P.comp += u.completion_tokens || 0; P.ms += Date.now() - t0;
+    P.days[D()] = today() + (u.total_tokens || 0); P.modes[mode] = (P.modes[mode] || 0) + 1; saveP();
+    const item = { id, t: (follow ? "↳ " : "") + task.slice(0, 70), task, sIn, sOut, mode, code, expl, model: used, tok: u.total_tokens || 0, ts: Date.now(), who: (mode === "code" && !follow) || !$("personaOn").checked ? null : persona };
+    show(code, expl, [used, sec + " с", u.total_tokens ? u.total_tokens + " ток." : "", spent ? "сессия " + spent : ""], item);
+    hist = [item, ...hist.filter((h) => h.id !== id)].slice(0, 50);
+    saveHist(); say(item.who, "ok"); fx("ok");
+    if (sIn) checkSample(sIn, sOut);
+    if (ch.finish_reason === "length") setStatus("Готово, но ответ обрезан лимитом — выберите «Баланс» для сложной задачи.", "error");
+    else setStatus(used !== first ? `Готово (модель ${first} недоступна, использована ${used}).` : "Готово.", "ok");
+  } catch (e) {
+    setStatus("Ошибка: " + e.message, "error"); say(null, "err");
+  } finally {
+    clearInterval(tick);
+    btn.disabled = false; btn.textContent = "Решить задачу";
+  }
+}
+
+/* ---------- События ---------- */
+$("effort").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  effort = b.dataset.v;
+  [...$("effort").children].forEach((x) => x.classList.toggle("on", x === b));
+});
+$("solve").addEventListener("click", () => solve());
+$("mode").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  mode = b.dataset.v;
+  [...$("mode").children].forEach((x) => x.classList.toggle("on", x === b));
+});
+/* ---------- Онлайн-компилятор: GCC через wandbox (запасной — godbolt) ---------- */
+const WB = "https://wandbox.org/api/compile.json", GB = "https://godbolt.org/api/compiler/g132/compile", norm = (x) => (x || "").trim().split(/\s+/).join(" ");
+const numTok = (t) => (/^[-+]?\d+([.,]\d+)?([eE][-+]?\d+)?$/.test(t) ? parseFloat(t.replace(",", ".")) : null);
+const sameOut = (a, b) => {
+  const x = norm(a).split(" "), y = norm(b).split(" "); if (x.length !== y.length) return false;
+  return x.every((t, i) => { if (t === y[i]) return true; const p = numTok(t), q = numTok(y[i]); return p !== null && q !== null && Math.abs(p - q) <= 1e-6 * Math.max(1, Math.abs(q)); });
+};
+const fmtOnly = (a, b) => sameOut(a, b) && norm(a) !== norm(b);
+let fmtTried = false;
+/* ---------- Целые без «.00000»: правка кода, если ИИ всё равно печатает fixed / %.Nf ---------- */
+const INT_MARK = "/*int-out*/";
+const INT_FMT = `static std::string csFmt(long double x, int p) {
+    std::ostringstream os; os << std::fixed << std::setprecision(p) << x;
+    std::string s = os.str(); size_t d = s.find('.');
+    if (d != std::string::npos && s.find_first_not_of('0', d + 1) == std::string::npos) s.erase(d);
+    return s == "-0" ? "0" : s;
+}`;
+const INT_FACET = `struct CsIntPut : std::num_put<char> {
+    template <class T> iter_type put_(iter_type it, std::ios_base& b, char c, T v) const {
+        if ((b.flags() & std::ios_base::floatfield) == std::ios_base::fixed && b.width() == 0) {
+            std::string s = csFmt(v, (int)b.precision());
+            if (s.find('.') == std::string::npos) { for (char ch : s) *it++ = ch; return it; }
+        }
+        return std::num_put<char>::do_put(it, b, c, v);
+    }
+    iter_type do_put(iter_type it, std::ios_base& b, char c, double v) const override { return put_(it, b, c, v); }
+    iter_type do_put(iter_type it, std::ios_base& b, char c, long double v) const override { return put_(it, b, c, v); }
+};`;
+
+// Индекс закрывающей ")" для "(" в позиции open (строки и символы пропускаются), либо -1.
+function matchParen(s, open) {
+  let depth = 0;
+  for (let i = open; i < s.length; i++) {
+    const c = s[i];
+    if (c === '"' || c === "'") { for (i++; i < s.length && s[i] !== c; i++) if (s[i] === "\\") i++; continue; }
+    if (c === "(" || c === "[" || c === "{") depth++;
+    else if (c === ")" || c === "]" || c === "}") { depth--; if (depth === 0) return c === ")" ? i : -1; }
+  }
+  return -1;
+}
+// Аргументы вызова по запятым верхнего уровня.
+function splitArgs(s) {
+  const out = []; let depth = 0, from = 0;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (c === '"' || c === "'") { for (i++; i < s.length && s[i] !== c; i++) if (s[i] === "\\") i++; continue; }
+    if ("([{".includes(c)) depth++;
+    else if (")]}".includes(c)) depth--;
+    else if (c === "," && depth === 0) { out.push(s.slice(from, i).trim()); from = i + 1; }
+  }
+  out.push(s.slice(from).trim());
+  return out;
+}
+// printf("%.5f", x) -> printf("%s", csFmt(x, 5).c_str()); если число аргументов не сошлось с форматом — вызов не трогаем.
+function patchPrintf(code) {
+  const re = /\b(?:std::)?printf\s*\(/g, reps = []; let m;
+  while ((m = re.exec(code))) {
+    const open = m.index + m[0].length - 1, close = matchParen(code, open);
+    if (close < 0) continue;
+    re.lastIndex = close + 1;
+    const args = splitArgs(code.slice(open + 1, close));
+    if (!/^"(?:[^"\\]|\\.)*"$/.test(args[0])) continue;
+    let k = 1; const edits = [];
+    for (const s of args[0].matchAll(/%([-+ #0]*)(\*|\d+)?(?:\.(\*|\d+))?(hh|h|ll|l|L|z|j|t)?([diouxXeEfFgGaAcspn%])/g)) {
+      if (s[5] === "%") continue;
+      if (s[2] === "*") k++;
+      if (s[3] === "*") k++;
+      if ((s[5] === "f" || s[5] === "F") && !s[1] && !s[2] && s[3] !== "*" && (!s[4] || s[4] === "l" || s[4] === "L")) edits.push({ s, k });
+      k++;
+    }
+    if (!edits.length || k !== args.length) continue;
+    let fmt = args[0];
+    for (const { s, k: ai } of [...edits].reverse()) {
+      fmt = fmt.slice(0, s.index) + "%s" + fmt.slice(s.index + s[0].length);
+      args[ai] = `csFmt(${args[ai]}, ${s[3] ?? 6}).c_str()`;
+    }
+    args[0] = fmt;
+    reps.push({ from: m.index, to: close + 1, text: code.slice(m.index, open) + "(" + args.join(", ") + ")" });
+  }
+  return reps.reverse().reduce((t, r) => t.slice(0, r.from) + r.text + t.slice(r.to), code);
+}
+// Возвращает код, в котором вещественные числа с нулевой дробной частью печатаются целыми (2.5 остаётся 2.50000).
+function patchIntOut(code) {
+  if (code.includes(INT_MARK)) return code;
+  let out = patchPrintf(code);
+  const mainRe = /\b(?:int|signed)\s+main\s*\([^)]*\)\s*\{/;
+  const facet = /\bcout\b/.test(code) && /\bfixed\b/.test(code) && mainRe.test(out);
+  if (facet) out = out.replace(mainRe, (s) => s + "\n    std::cout.imbue(std::locale(std::cout.getloc(), new CsIntPut));");
+  if (out === code) return code;
+  const helper = [INT_MARK, "#include <string>", "#include <sstream>", "#include <iomanip>", "#include <locale>",
+    '#pragma push_macro("int")', '#pragma push_macro("double")', "#undef int", "#undef double",
+    INT_FMT, ...(facet ? [INT_FACET] : []), '#pragma pop_macro("double")', '#pragma pop_macro("int")'].join("\n");
+  const inc = out.match(/^[ \t]*#[ \t]*include[^\n]*$/m), at = inc ? inc.index + inc[0].length : 0;
+  return out.slice(0, at) + (at ? "\n" : "") + helper + "\n" + out.slice(at);
+}
+// Есть ли в выводе целые числа, напечатанные с дробной частью там, где в ожидаемом — целые.
+function intDiff(got, exp) {
+  const a = (got || "").trim().split(/\s+/), b = (exp || "").trim().split(/\s+/);
+  return a.length === b.length && b.some((t, i) => /^[-+]?\d+$/.test(t) && /^[-+]?\d+[.,]\d+$/.test(a[i]));
+}
+
+// Подменяет код в решателе на исправленный (старый можно вернуть кнопкой «Прошлая версия»).
+function applyIntOut(pc) {
+  if (editing) setEdit(false);
+  undoStack.push({ code: current, expl: cur && cur.expl, item: cur }); if (undoStack.length > 10) undoStack.shift(); $("undo").classList.remove("hidden");
+  current = pc; $("code").innerHTML = highlightCpp(pc);
+  for (const c of $("meta").children) if (/^\d+ строк$/.test(c.textContent)) c.textContent = pc.split("\n").length + " строк";
+  $("meta").insertAdjacentHTML("beforeend", '<span class="chip">целые без .0</span>');
+  if (cur) { cur.code = pc; saveHist(); }
+}
+const num = (id, d) => { const v = parseInt($(id).value, 10); return Number.isFinite(v) ? v : d; };
+const hashS = (t) => { let h = 5381; for (const c of t) h = ((h << 5) + h + c.charCodeAt(0)) | 0; return (h >>> 0).toString(36); };
+async function viaWandbox(code, stdin) {
+  const t0 = performance.now();
+  const r = await fetch(WB, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ compiler: "gcc-head", code, stdin, "compiler-option-raw": "-O2\n-std=c++17", save: false }) });
+  if (!r.ok) throw Object.assign(new Error("Wandbox вернул " + r.status), { http: true });
+  const d = await r.json(); d.ms = Math.round(performance.now() - t0); d.approx = true; d.via = "Wandbox"; return d;
+}
+async function viaGodbolt(code, stdin) {
+  const r = await fetch(GB, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({ source: code, lang: "c++", options: { userArguments: "-O2 -std=c++17", executeParameters: { args: [], stdin }, compilerOptions: { executorRequest: true }, filters: { execute: true }, tools: [], libraries: [] } }) });
+  if (!r.ok) throw Object.assign(new Error("Godbolt вернул " + r.status), { http: true });
+  const d = await r.json(), tx = (a) => (a || []).map((x) => x.text).join("\n"), bd = d.buildResult || {};
+  return { status: d.didExecute === false ? "1" : String(d.code ?? 1), signal: "", compiler_error: d.didExecute === false ? tx(bd.stdout) + tx(bd.stderr) : "",
+    program_output: tx(d.stdout), program_error: tx(d.stderr), via: "Godbolt", ms: d.execTime != null ? Math.round(parseFloat(d.execTime)) : null };
+}
+async function wb(code, stdin) {
+  let err;
+  for (const f of [viaJudge0, viaWandbox, viaGodbolt]) { try { return await f(code, stdin); } catch (e) { err = e; } }
+  throw err;
+}
+const wbErr = (e) => e.http ? e.message : "Нет связи с онлайн-компилятором (сеть, VPN или блокировщик; в опубликованной версии страницы запросы блокируются — откройте файл в браузере).";
+
+/* ---------- Запрос к Groq (для тестов) ---------- */
+async function askGroq(messages, maxTok) {
+  if (!keyOk(getKey())) throw new Error("Введите API-ключ: тесты, практику и вопросы придумывает ИИ.");
+  return llm(chosen(), messages, maxTok, 0.3, "low");
+}
+
+/* ---------- Страницы: Решатель / Компилятор ---------- */
+function showPage(p) {
+  const comp = p === "comp";
+  for (const [id, k] of [["pageSolve", "solve"], ["pageComp", "comp"], ["pagePrac", "prac"], ["pageHelp", "help"]]) $(id).classList.toggle("hidden", k !== p);
+  [...$("nav").children].forEach((b) => b.classList.toggle("on", b.dataset.p === p));
+  if (comp && !$("cCode").value.trim() && current.trim()) $("cCode").value = current;
+  if (comp) history.replaceState(null, "", "#compiler"); else if (location.hash === "#compiler") history.replaceState(null, "", location.pathname + location.search);
+  scrollTo(0, 0);
+}
+$("nav").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) showPage(b.dataset.p); });
+addEventListener("hashchange", () => { if (location.hash === "#compiler") showPage("comp"); });
+
+/* ---------- Страница «Компилятор» ---------- */
+const cMsg = (t, c) => { $("cStatus").textContent = t; $("cStatus").style.color = c === "error" ? "var(--err)" : ""; };
+async function runCompiler() {
+  const code = $("cCode").value;
+  if (!code.trim()) return cMsg("Вставьте код программы слева.", "error");
+  const b = $("cRun"), t0 = Date.now();
+  b.disabled = true; b.innerHTML = '<span class="spin" style="border-color:var(--muted);border-top-color:var(--accent2)"></span>Компилирую…'; cMsg("Компилирую и запускаю…");
+  try {
+    const d = await wb(code, $("cIn").value), ce = (d.compiler_error || "").trim(), po = d.program_output || "", pe = (d.program_error || "").trim(), ran = String(d.status) === "0" && !d.signal;
+    const exp = $("cExp").value.trim(), wa = ran && exp && !sameOut(po, exp), parts = [];
+    if (ce) parts.push("── компилятор ──\n" + ce); if (pe) parts.push("── stderr ──\n" + pe); parts.push("── вывод ──\n" + (po || "(пусто)"));
+    if (wa) parts.push("── расхождение ──\n" + firstDiff(po, exp));
+    $("cOut").textContent = parts.join("\n\n").slice(0, 20000);
+    const chips = [ran ? "✅ код 0" : "❌ код " + (d.status ?? "?") + (d.signal ? " " + d.signal : ""), d.ms != null && !d.approx ? "CPU " + d.ms + " мс" : ((Date.now() - t0) / 1000).toFixed(1) + " с"];
+    if (d.mem != null) chips.push("Память " + (d.mem / 1024).toFixed(2) + " МБ"); if (d.via) chips.push(d.via); if (exp) chips.push(wa ? "❌ не совпало с ожидаемым" : ran ? "✅ совпало с ожидаемым" : "—");
+    $("cMeta").innerHTML = chips.map((x) => `<span class="chip">${escapeHtml(x)}</span>`).join("");
+    cMsg(!ran ? "Ошибка компиляции или выполнения — см. вывод." : wa ? "Ответ не совпал с ожидаемым." : exp ? "Совпало с ожидаемым выводом ✅" : "Готово.", ran && !wa ? "" : "error");
+    fx(!ran || wa ? "bad" : exp ? "win" : "ok");
+  } catch (e) { cMsg(wbErr(e), "error"); }
+  finally { b.disabled = false; b.textContent = "▶ Скомпилировать и запустить"; }
+}
+$("cRun").addEventListener("click", runCompiler);
+$("cPaste").addEventListener("click", async () => { try { const t = await navigator.clipboard.readText(); if (t.trim()) $("cCode").value = t; cMsg(t.trim() ? "Код вставлен." : "Буфер обмена пуст."); } catch (e) { cMsg("Браузер не дал доступ к буферу — вставьте код вручную (Ctrl+V).", "error"); } });
+$("cFromSolve").addEventListener("click", () => { if (!current.trim()) return cMsg("В решателе пока нет кода.", "error"); $("cCode").value = current; cMsg("Код из решателя подставлен."); });
+$("cClr").addEventListener("click", () => { $("cCode").value = $("cIn").value = $("cExp").value = ""; $("cMeta").innerHTML = ""; $("cOut").textContent = "Здесь появится результат."; store(() => { localStorage.removeItem("cs_ccode"); localStorage.removeItem("cs_cin"); }); });
+$("cFromSample").addEventListener("click", () => { if (!$("sampleIn").value.trim()) return cMsg("Пример ввода в условии не задан.", "error"); $("cIn").value = $("sampleIn").value; $("cExp").value = $("sampleOut").value; cMsg("Пример из условия подставлен."); });
+$("cTest").addEventListener("change", (e) => { const t = tests[+e.target.value]; if (!t) return; $("cIn").value = t.in; $("cExp").value = t.out ?? ""; cMsg("Тест подставлен."); });
+for (const [id, k] of [["cCode", "cs_ccode"], ["cIn", "cs_cin"]]) { const v = store(() => localStorage.getItem(k)); if (v) $(id).value = v; $(id).addEventListener("input", () => store(() => localStorage.setItem(k, $(id).value))); }
+
+/* ---------- Проверка на примере из условия (после решения) ---------- */
+let lastErr = "";
+async function checkSample(sIn, sOut) {
+  const box = $("sampleRes"); box.classList.remove("hidden"); box.style.color = ""; box.textContent = "⏳ Проверяю решение на примере из условия…"; $("fixBtn").classList.add("hidden");
+  try {
+    const d = await wb(current, sIn + "\n"), ran = String(d.status) === "0" && !d.signal, ce = (d.compiler_error || "").trim(), pe = (d.program_error || "").trim(), has = !!sOut.trim();
+    let po = d.program_output || "", intFixed = false;
+    const wa = ran && has && !sameOut(po, sOut), good = ran && !wa;
+    lastErr = !ran ? ce || pe || "ошибка выполнения" : wa ? `Неверный ответ.\nВвод:\n${sIn.slice(0, 300)}\nОжидалось:\n${sOut.slice(0, 200)}\nПолучено:\n${po.slice(0, 200)}` : "";
+    let fo = good && has && fmtOnly(po, sOut);
+    if (fo && intDiff(po, sOut)) {
+      // Значения верны, но целые напечатаны как 3.00000: правим код сами (без ИИ) и перепроверяем на примере.
+      const pc = patchIntOut(current);
+      if (pc !== current) {
+        box.style.color = "var(--muted)"; box.textContent = "↻ Целые числа напечатаны с дробной частью (" + firstDiff(po, sOut) + "). Правлю вывод в коде…";
+        try {
+          const d2 = await wb(pc, sIn + "\n"), po2 = d2.program_output || "";
+          if (String(d2.status) === "0" && !d2.signal && sameOut(po2, sOut) && !intDiff(po2, sOut)) { applyIntOut(pc); po = po2; fo = fmtOnly(po, sOut); intFixed = true; }
+        } catch (e) {}
+      }
+    }
+    if (fo && !fmtTried) {
+      fmtTried = true; box.style.color = "var(--muted)";
+      box.textContent = "↻ Значения верны, но формат вывода отличается (" + firstDiff(po, sOut) + "). Прошу ИИ привести вывод к формату примера…";
+      solve("Формат вывода отличается от примера: " + firstDiff(po, sOut) + ". Печатай ровно как в примере: целые числа — целыми (без дробной части, без fixed и setprecision), дробные — с тем же числом знаков, что в примере. Верни полный код."); return;
+    }
+    box.textContent = !ran ? "⚠️ Не скомпилировалось или упало: " + (ce || pe).slice(0, 300) : wa ? "❌ Пример: ответ не совпал. " + firstDiff(po, sOut) : "✅ Пример пройден" + (fo ? " по значению (формат вывода чуть отличается: " + firstDiff(po, sOut) + ")." : has ? ": вывод совпал с ожидаемым" + (intFixed ? " — целые числа теперь печатаются целыми." : ".") : " (пример вывода не задан).");
+    box.style.color = good ? "var(--ok)" : "var(--err)"; $("fixBtn").classList.toggle("hidden", good);
+    if (good && has) fx("win"); else if (!good) fx("bad");
+  } catch (e) { box.textContent = wbErr(e); box.style.color = "var(--err)"; }
+}
+$("fixBtn").addEventListener("click", () => solve("Решение не проходит проверку:\n" + lastErr.slice(0, 800) + "\nИсправь и верни полный код."));
+
+/* ---------- Тесты от ИИ: ввод + ожидаемый вывод ---------- */
+let tests = [], sBusy = false, selT = -1;
+const labMsg = (t, c) => { $("tStatus").textContent = t; $("tStatus").style.color = c === "error" ? "var(--err)" : ""; };
+const once = (f) => async () => { if (sBusy) return false; sBusy = true; try { return await f(); } finally { sBusy = false; } };
+function sRender() {
+  const ok = tests.filter((t) => t.st && t.st.ok).length, done = tests.filter((t) => t.st).length;
+  $("sSum").textContent = tests.length ? (done ? `Пройдено ${ok} из ${tests.length}` : `Тестов: ${tests.length}. Нажмите «Прогнать на моём решении».`) : "Набор пуст: нажмите «Сгенерировать тесты (ИИ)».";
+  $("sSum").style.color = done && ok < tests.length ? "var(--err)" : "";
+  $("sList").innerHTML = tests.map((t, i) => {
+    const s = t.st, badge = !s ? "—" : s.err ? "⚠️ ошибка" : s.ok ? "✅" : "❌ неверно";
+    return `<div class="hi"><button type="button" class="ghost h" data-i="${i}">#${i + 1}${t.tag ? " · " + escapeHtml(t.tag) : ""} · ввод: ${escapeHtml(t.in.replace(/\s+/g, " ").slice(0, 40))} · ${badge}</button></div>`;
+  }).join("");
+  $("cTest").innerHTML = '<option value="">— подставить тест от ИИ —</option>' + tests.map((t, i) => `<option value="${i}">#${i + 1}${t.tag ? " · " + escapeHtml(t.tag) : ""}</option>`).join("");
+}
+function parseTests(msg) {
+  const body = (msg.match(/```(?:json)?\s*\n([\s\S]*?)```/) || [])[1] || msg, a = body.indexOf("["), b = body.lastIndexOf("]");
+  if (a < 0 || b < a) throw new Error("Модель вернула не JSON — нажмите «Сгенерировать» ещё раз.");
+  let arr; try { arr = JSON.parse(body.slice(a, b + 1)); } catch (e) { throw new Error("Не удалось разобрать ответ модели — попробуйте ещё раз."); }
+  const out = arr.filter((t) => t && t.in != null && t.out != null).slice(0, 20).map((t) => ({ in: String(t.in).replace(/\r/g, "").replace(/\s+$/, "") + "\n", out: String(t.out).replace(/\r/g, "").trim(), tag: String(t.note || "").slice(0, 40) }));
+  if (!out.length) throw new Error("В ответе модели нет тестов — попробуйте ещё раз.");
+  return out;
+}
+const genTests = once(async () => {
+  const st = $("task").value.trim(); if (!st) { labMsg("Сначала впишите условие задачи.", "error"); return false; }
+  const cnt = Math.min(15, Math.max(1, num("sN", 6))), sIn = $("sampleIn").value.trim(), sOut = $("sampleOut").value.trim(), key = "cs_tests_" + hashS(st + "|" + sIn + "|" + sOut + "|" + cnt);
+  try {
+    let list = store(() => JSON.parse(localStorage.getItem(key)));
+    if (list) labMsg("Тесты взяты из кэша (0 токенов).");
+    else {
+      labMsg("ИИ придумывает тесты…");
+      const d = await askGroq([
+        { role: "system", content: "Ты составляешь тесты для олимпиадных задач. Отвечай только JSON-массивом, без пояснений." },
+        { role: "user", content: "Условие:\n" + st + "\n" + (sIn ? "Пример ввода:\n" + sIn + "\nПример вывода:\n" + sOut + "\n" : "") + `\nСоставь ${cnt} тестов для проверки решения: минимальные и граничные случаи, особые случаи и 1–2 обычных небольших (чтобы ответ можно было вычислить точно). Не повторяй пример. Каждый тест: {"in":"точный stdin в формате условия","out":"точный ожидаемый stdout","note":"3–6 слов: что проверяет"}. Проверь, что out верен для in. Ответ: JSON-массив из ${cnt} таких объектов.` }
+      ], 2600);
+      list = parseTests((d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content) || "");
+      const u = d.usage || {}; P.prompt += u.prompt_tokens || 0; P.comp += u.completion_tokens || 0; P.days[D()] = today() + (u.total_tokens || 0); saveP();
+      store(() => localStorage.setItem(key, JSON.stringify(list)));
+    }
+    tests = []; selT = -1; $("sDetail").classList.add("hidden"); if (sIn) tests.push({ in: sIn + "\n", out: sOut || null, tag: "пример из условия" }); tests.push(...list); sRender();
+    labMsg(`Готово: ${tests.length} тестов. Ожидаемый вывод посчитала модель — при ❌ проверьте и сам тест.`); return true;
+  } catch (e) { labMsg(e.message || "Не удалось получить тесты.", "error"); return false; }
+});
+const runTests = once(async () => {
+  if (!current.trim()) { labMsg("Сначала получите код решения.", "error"); return false; }
+  if (!tests.length) { labMsg("Набор пуст — сначала сгенерируйте тесты.", "error"); return false; }
+  tests.forEach((t) => { t.st = null; }); sRender(); labMsg("Прогоняю тесты…");
+  let i = 0;
+  const worker = async () => {
+    while (i < tests.length) {
+      const t = tests[i++];
+      try {
+        const d = await wb(current, t.in), got = d.program_output || "", ran = String(d.status) === "0" && !d.signal;
+        t.got = got; t.st = { ok: ran && (t.out == null || sameOut(got, t.out)), err: !ran, note: (d.compiler_error || d.program_error || "").trim().slice(0, 400) };
+      } catch (e) { t.st = { ok: false, err: true, note: wbErr(e) }; }
+      sRender();
+    }
+  };
+  await Promise.all([worker(), worker(), worker()]);
+  const ok = tests.filter((t) => t.st.ok).length;
+  labMsg(ok === tests.length ? `Все тесты пройдены: ${ok} из ${tests.length} ✅` : `Пройдено ${ok} из ${tests.length} — откройте ❌ тест, чтобы увидеть разницу.`, ok === tests.length ? "" : "error");
+  fx(ok === tests.length ? "win" : "bad"); return true;
+});
+$("sGen").addEventListener("click", genTests);
+$("sRun").addEventListener("click", runTests);
+$("sClr").addEventListener("click", () => { tests = []; selT = -1; $("sDetail").classList.add("hidden"); sRender(); });
+$("sList").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-i]"), t = b && tests[b.dataset.i]; if (!t) return;
+  selT = +b.dataset.i; $("sDetail").classList.remove("hidden");
+  let txt = "── ввод ──\n" + t.in.trimEnd() + "\n\n── ожидалось ──\n" + (t.out ?? "(нет)");
+  if (t.st) { txt += "\n\n── получено ──\n" + (t.got || "(пусто)"); if (t.st.err && t.st.note) txt += "\n\n── ошибка ──\n" + t.st.note; else if (!t.st.ok) txt += "\n\n── расхождение ──\n" + firstDiff(t.got, t.out); }
+  $("sDetPre").textContent = txt;
+});
+$("sOpen").addEventListener("click", () => {
+  const t = tests[selT]; if (!t) return;
+  $("cCode").value = current; $("cIn").value = t.in; $("cExp").value = t.out ?? ""; showPage("comp"); runCompiler();
+});
+sRender();
+if (location.hash === "#compiler") showPage("comp");
+
+$("hq").addEventListener("input", renderHist);
+$("hist").addEventListener("click", (e) => {
+  const del = e.target.closest("[data-d]"), b = e.target.closest("[data-i]");
+  if (del) { hist.splice(+del.dataset.d, 1); saveHist(); return; }
+  const h = b && hist[b.dataset.i]; if (!h) return;
+  if (h.task != null) {
+    $("task").value = h.task; $("sampleIn").value = h.sIn ?? h.sample ?? ""; $("sampleOut").value = h.sOut ?? ""; if (h.mode) mode = h.mode;
+    [...$("mode").children].forEach((x) => x.classList.toggle("on", x.dataset.v === mode));
+    upd(); store(() => localStorage.setItem("cs_task", h.task));
+  }
+  show(h.code, h.expl, [h.model, "из истории"], h); profOpen(false);
+});
+$("refine").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) solve(b.dataset.q); });
+$("themes").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { P.theme = +b.dataset.i; saveP(); } });
+$("fm").addEventListener("click", () => { P.fs = Math.max(10, P.fs - 1); saveP(); });
+$("fp").addEventListener("click", () => { P.fs = Math.min(22, P.fs + 1); saveP(); });
+$("ex").addEventListener("click", () => { $("task").value = EX[Math.floor(Math.random() * EX.length)]; $("sampleIn").value = $("sampleOut").value = ""; upd(); store(() => localStorage.setItem("cs_task", $("task").value)); });
+const rootEl = document.documentElement;
+const upd = () => { const n = $("task").value.length + $("sampleIn").value.length + $("sampleOut").value.length; $("cnt").textContent = n ? `${n} симв. · ≈${Math.ceil(n / 3.2)} токенов на входе` : "Ctrl+Enter — решить"; };
+$("task").addEventListener("input", upd); $("sampleIn").addEventListener("input", upd); $("sampleOut").addEventListener("input", upd);
+$("clr").addEventListener("click", () => { $("task").value = $("sampleIn").value = $("sampleOut").value = ""; upd(); store(() => { localStorage.removeItem("cs_task"); localStorage.removeItem("cs_sin"); localStorage.removeItem("cs_sout"); }); });
+$("themeBtn").addEventListener("click", () => {
+  const dark = (rootEl.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark";
+  rootEl.dataset.theme = dark ? "light" : "dark"; store(() => localStorage.setItem("cs_scheme", rootEl.dataset.theme));
+});
+$("ed").addEventListener("click", () => { if (current) setEdit(!editing); });
+$("edit").addEventListener("input", (e) => { current = e.target.value; });
+$("edit").addEventListener("keydown", (e) => {
+  if (e.key !== "Tab") return;
+  e.preventDefault(); const t = e.target; t.setRangeText("    ", t.selectionStart, t.selectionEnd, "end"); current = t.value;
+});
+const profOpen = (on) => {
+  $("prof").classList.toggle("hidden", !on); $("profBg").classList.toggle("hidden", !on); document.body.style.overflow = on ? "hidden" : "";
+};
+$("profBtn").addEventListener("click", () => profOpen($("prof").classList.contains("hidden")));
+$("profX").addEventListener("click", () => profOpen(false));
+$("profTabs").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  [...$("profTabs").children].forEach((x) => x.classList.toggle("on", x === b));
+  $("tabStats").classList.toggle("hidden", b.dataset.t !== "stats"); $("tabHist").classList.toggle("hidden", b.dataset.t !== "hist");
+});
+$("profBg").addEventListener("click", () => profOpen(false));
+addEventListener("keydown", (e) => { if (e.key === "Escape") profOpen(false); });
+$("pName").addEventListener("change", (e) => { P.name = e.target.value.trim() || "V"; saveP(); });
+$("pLim").addEventListener("change", (e) => { P.limit = Math.max(1000, +e.target.value.replace(/\D/g, "") || 20000); e.target.value = P.limit; saveP(); });
+$("pExp").addEventListener("click", () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({ P, hist })], { type: "application/json" })); a.download = "solver-profile.json"; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+$("pImp").addEventListener("click", () => $("pFile").click());
+$("pFile").addEventListener("change", (e) => {
+  const r = new FileReader();
+  r.onload = () => { try { const j = JSON.parse(r.result); P = Object.assign(DEF(), j.P); hist = Array.isArray(j.hist) ? j.hist.slice(0, 50) : []; $("pName").value = P.name; $("pLim").value = P.limit; saveP(); saveHist(); setStatus("Профиль импортирован.", "ok"); } catch (x) { setStatus("Не удалось прочитать файл профиля.", "error"); } };
+  if (e.target.files[0]) r.readAsText(e.target.files[0]); e.target.value = "";
+});
+$("pRst").addEventListener("click", () => { if (confirm("Сбросить статистику профиля?")) { P = Object.assign(DEF(), { name: P.name, limit: P.limit }); saveP(); } });
+$("histClr").addEventListener("click", () => { hist = []; saveHist(); });
+$("dl").addEventListener("click", () => {
+  if (!current) return;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([current], { type: "text/plain" })); a.download = "main.cpp"; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+$("task").addEventListener("input", () => store(() => localStorage.setItem("cs_task", $("task").value)));
+$("task").addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key === "Enter") solve(); });
+$("copy").addEventListener("click", () => {
+  if (!current) return;
+  copyText(current).then(
+    () => { $("copy").textContent = "Скопировано ✓"; setTimeout(() => { $("copy").textContent = "Скопировать код"; }, 1600); },
+    () => setStatus("Не удалось скопировать — выделите код вручную.", "error")
+  );
+});
+
+detect(true);
+const draft = store(() => localStorage.getItem("cs_task"));
+if (draft) $("task").value = draft;
+upd();
+$("pName").value = P.name; $("pLim").value = P.limit;
+renderProf();
+saveHist();
+updateEffort();
+
+$("npc").addEventListener("click", () => $("npc").classList.add("hidden"));
+$("allies").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-k]"); if (!b) return;
+  const c = CH[b.dataset.k];
+  if (P.solved >= c.at) say(b.dataset.k, "tip"); else setStatus(`${c.n} присоединится после ${c.at} решений.`, "");
+});
+setTimeout(() => say(null, "tip"), 1500);
+
+document.querySelectorAll("header,main>*,#arch,.foot").forEach((e, i) => e.style.setProperty("--i", i));
+
+/* ---------- Плюшки: звук, конфетти, отсчёт до Нового года, ссылка, отчёт ---------- */
+const conf = [], CCOLS = ["#ff5a5a", "#ffd166", "#6ee7a0", "#6ea8ff", "#ff8fd8", "#ffffff"];
+function burst(x, y, n = 90) {
+  for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = 4 + Math.random() * 9; conf.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 5, r: 3 + Math.random() * 4, c: CCOLS[i % 6], rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.4, life: 1 }); }
+}
+let AC, soundOn = store(() => localStorage.getItem("cs_sound")) === "1";
+const tone = (f, t0, d, g) => {
+  const o2 = AC.createOscillator(), a = AC.createGain(), T = AC.currentTime + t0;
+  o2.type = "sine"; o2.frequency.value = f; a.gain.setValueAtTime(0.0001, T); a.gain.exponentialRampToValueAtTime(g, T + 0.01); a.gain.exponentialRampToValueAtTime(0.0001, T + d);
+  o2.connect(a); a.connect(AC.destination); o2.start(T); o2.stop(T + d + 0.05);
+};
+function fx(kind) {
+  if (kind === "win" && !matchMedia("(prefers-reduced-motion: reduce)").matches) { burst(innerWidth * 0.2, innerHeight * 0.85); burst(innerWidth * 0.8, innerHeight * 0.85); }
+  if (!soundOn) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume();
+    const seq = kind === "bad" ? [[196, 0], [147, 0.18]] : kind === "ok" ? [[784, 0], [1047, 0.12]] : [[523, 0], [659, 0.1], [784, 0.2], [1047, 0.3], [1319, 0.45]];
+    seq.forEach(([f, t0]) => { tone(f, t0, 0.9, 0.16); tone(f * 2.76, t0, 0.5, 0.04); });
+  } catch (e) {}
+}
+const syncSound = () => { $("soundBtn").textContent = soundOn ? "🔔" : "🔕"; $("soundBtn").title = soundOn ? "Звук включён" : "Звук выключен"; };
+$("soundBtn").addEventListener("click", () => { soundOn = !soundOn; store(() => localStorage.setItem("cs_sound", soundOn ? "1" : "0")); syncSound(); if (soundOn) fx("ok"); });
+syncSound();
+{
+  const n = new Date();
+  $("ny").textContent = n.getMonth() === 0 && n.getDate() <= 7 ? "🎆 С Новым годом!" : `🎄 до Нового года ${Math.ceil((new Date(n.getFullYear() + (n.getMonth() === 0 ? 0 : 1), 0, 1) - n) / 864e5)} дн.`;
+}
+const b64 = (o) => encodeURIComponent(btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))));
+const unb64 = (t) => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(decodeURIComponent(t)), (c) => c.charCodeAt(0))));
+$("shareBtn").addEventListener("click", async () => {
+  if (!$("task").value.trim()) return setStatus("Сначала впишите условие задачи.", "error");
+  const link = location.href.split("#")[0] + "#t=" + b64({ t: $("task").value, i: $("sampleIn").value, o: $("sampleOut").value });
+  history.replaceState(null, "", link);
+  try { await navigator.clipboard.writeText(link); setStatus("Ссылка на условие скопирована.", "ok"); } catch (e) { setStatus("Ссылка в адресной строке — скопируйте её оттуда.", "ok"); }
+});
+for (const [id, k] of [["task", "cs_task"], ["sampleIn", "cs_sin"], ["sampleOut", "cs_sout"]]) $(id).addEventListener("input", () => store(() => localStorage.setItem(k, $(id).value)));
+{
+  const h = location.hash.match(/^#t=(.+)$/);
+  if (h) { try { const d = unb64(h[1]); $("task").value = d.t || ""; $("sampleIn").value = d.i || ""; $("sampleOut").value = d.o || ""; } catch (e) {} }
+  else { for (const [id, k] of [["sampleIn", "cs_sin"], ["sampleOut", "cs_sout"]]) { const v = store(() => localStorage.getItem(k)); if (v) $(id).value = v; } }
+}
+$("repBtn").addEventListener("click", () => {
+  const fence = "`".repeat(3), L = [], c = typeof cur !== "undefined" && cur;
+  L.push("# Отчёт: решение задачи", "", `Дата: ${new Date().toLocaleString("ru")}` + (c && c.model ? ` · модель: ${c.model}` : "") + (c && c.tok ? ` · токенов: ${c.tok}` : ""), "");
+  L.push("## Условие", "", $("task").value.trim() || "(не указано)", "");
+  if ($("sampleIn").value.trim()) L.push("### Пример ввода", "", fence, $("sampleIn").value.trim(), fence, "");
+  if ($("sampleOut").value.trim()) L.push("### Пример вывода", "", fence, $("sampleOut").value.trim(), fence, "");
+  if (current.trim()) L.push("## Решение (C++)", "", fence + "cpp", current.trim(), fence, "");
+  if (c && c.expl) L.push("## Объяснение" + (c.who && CH[c.who] ? ` (${CH[c.who].n})` : ""), "", c.expl.trim(), "");
+  if ($("sampleRes").textContent.trim() && !$("sampleRes").classList.contains("hidden")) L.push("## Проверка на примере", "", $("sampleRes").textContent.trim(), "");
+  if (tests.length) {
+    L.push("## Тесты", "", "| № | тест | результат |", "|---|------|-----------|");
+    tests.forEach((t, i) => L.push(`| ${i + 1} | ${(t.tag || "").replace(/\|/g, "/")} | ${!t.st ? "—" : t.st.err ? "ошибка" : t.st.ok ? "✅" : "❌"} |`));
+    L.push("", $("sSum").textContent, "");
+  }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([L.join("\n")], { type: "text/markdown" })); a.download = "report.md"; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000); setStatus("Отчёт сохранён в report.md.", "ok");
+});
+
+/* ---------- Погода ---------- */
+const WEATHER = [
+  { id: "snow", icon: "❄️", name: "Снегопад", n: 1, v: 1, w: 1, c: 1 },
+  { id: "blizzard", icon: "🌨️", name: "Метель", n: 2.4, v: 1.7, w: 4.5, c: 0.5 },
+  { id: "rain", icon: "🌧️", name: "Дождь", n: 1.7, v: 8, w: 0.6, c: 0, rain: true },
+  { id: "fog", icon: "🌫️", name: "Туман", n: 0.3, v: 0.5, w: 0.5, c: 0.3 },
+  { id: "clear", icon: "☀️", name: "Ясно", n: 0, v: 1, w: 1, c: 0 },
+  { id: "storm", icon: "⛈️", name: "Гроза", n: 2.2, v: 10, w: 2.2, c: 0, rain: true, storm: true },
+  { id: "blood", icon: "🩸", name: "Кровавая луна", n: 0.35, v: -0.6, w: 0.3, c: 0, dot: ["#ff5a3a", 0.45], stars: true },
+  { id: "meteor", icon: "🌠", name: "Звездопад", n: 0, v: 1, w: 1, c: 0, meteor: true, stars: true },
+  { id: "aurora", icon: "🌌", name: "Сияние", n: 0.2, v: 0.6, w: 0.5, c: 0.2, stars: true },
+  { id: "sunset", icon: "🌅", name: "Закат", n: 0.3, v: 0.5, w: 0.8, c: 0.3 },
+  { id: "hail", icon: "🧊", name: "Град", n: 1.3, v: 7, w: 1.4, c: 0, dot: ["#cfe0f5", 1], hail: true }
+];
+const thunder = () => {
+  if (!soundOn) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume();
+    const n = AC.sampleRate * 2.2, buf = AC.createBuffer(1, n, AC.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (AC.sampleRate * 0.7));
+    const src = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); f.type = "lowpass"; f.frequency.value = 220; g.gain.value = 0.9;
+    src.buffer = buf; src.connect(f); f.connect(g); g.connect(AC.destination); src.start();
+  } catch (e) {}
+};
+let wi = Math.max(0, WEATHER.findIndex((x) => x.id === store(() => localStorage.getItem("cs_weather")))), wTm;
+const setWeather = (i, say) => {
+  wi = i; const W = WEATHER[i]; rootEl.dataset.weather = W.id; $("weatherBtn").title = "Погода: " + W.name; store(() => localStorage.setItem("cs_weather", W.id));
+  $("weatherBtn").textContent = say ? W.icon + " " + W.name : W.icon; clearTimeout(wTm); if (say) wTm = setTimeout(() => { $("weatherBtn").textContent = W.icon; }, 1600);
+};
+const wmenu = document.createElement("div"); wmenu.className = "wmenu hidden";
+wmenu.innerHTML = WEATHER.map((W, i) => `<button type="button" data-i="${i}">${W.icon}<span>${W.name}</span></button>`).join(""); document.body.appendChild(wmenu);
+$("weatherBtn").addEventListener("click", (e) => {
+  e.stopPropagation(); const open = wmenu.classList.contains("hidden"); wmenu.classList.toggle("hidden", !open); if (!open) return;
+  [...wmenu.children].forEach((b, i) => b.classList.toggle("on", i === wi));
+  const r = $("weatherBtn").getBoundingClientRect(); wmenu.style.top = r.bottom + 8 + "px"; wmenu.style.left = Math.max(12, Math.min(r.left, innerWidth - wmenu.offsetWidth - 12)) + "px";
+});
+wmenu.addEventListener("click", (e) => { e.stopPropagation(); const b = e.target.closest("button"); if (b) { setWeather(+b.dataset.i, true); wmenu.classList.add("hidden"); } });
+document.addEventListener("click", () => wmenu.classList.add("hidden"));
+setWeather(wi);
+
+/* ---------- Фон: снегопад ---------- */
+(() => {
+  const c = $("fx");
+  if (!c || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const x = c.getContext("2d"), pc = $("pile"), o = pc.getContext("2d"), TAU = Math.PI * 2, piles = new WeakMap();
+  const sprite = (halo) => {
+    const s = document.createElement("canvas"); s.width = s.height = 32;
+    const g = s.getContext("2d"), r = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+    r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(0.5, "rgba(255,255,255,.92)"); r.addColorStop(0.72, "rgba(255,255,255,.45)");
+    r.addColorStop(0.82, halo + ",.3)"); r.addColorStop(1, halo + ",0)"); g.fillStyle = r; g.fillRect(0, 0, 32, 32); return s;
+  };
+  const SD = sprite("rgba(255,255,255"), SL = sprite("rgba(120,160,215");
+  const crystal = (glow) => {
+    const s = document.createElement("canvas"); s.width = s.height = 48; const g = s.getContext("2d");
+    g.translate(24, 24); g.strokeStyle = "#fff"; g.lineWidth = 2; g.lineCap = "round"; g.shadowColor = glow; g.shadowBlur = 4;
+    for (let i = 0; i < 6; i++) { g.rotate(Math.PI / 3); g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -19); g.moveTo(0, -11); g.lineTo(-5, -16); g.moveTo(0, -11); g.lineTo(5, -16); g.moveTo(0, -6); g.lineTo(-3.5, -9.5); g.moveTo(0, -6); g.lineTo(3.5, -9.5); g.stroke(); }
+    return s;
+  };
+  const CD = crystal("rgba(190,220,255,.9)"), CL = crystal("rgba(90,140,210,.9)");
+  let cr = [];
+  let w, h, fl = [], last = 0, baseN = 0, stars = [], mets = [], bolts = [], nextBolt = 0;
+  const mk = (top) => { const z = Math.random() ** 1.5; return { x: Math.random() * w, y: top ? -10 : Math.random() * h, z, r: 1.5 + z * 5.5, vy: 0.45 + z * 1.5, ph: Math.random() * TAU }; };
+  const fit = () => { w = c.width = pc.width = innerWidth; h = c.height = pc.height = innerHeight; baseN = Math.min(380, Math.round((w * h) / 5200)); fl = Array.from({ length: Math.round(baseN * 2.4) }, () => mk(false));
+    cr = Array.from({ length: Math.max(6, Math.round(w / 90)) }, () => ({ x: Math.random() * w, y: Math.random() * h, s: 14 + Math.random() * 14, vy: 0.3 + Math.random() * 0.5, rot: Math.random() * TAU, vr: (Math.random() - 0.5) * 0.02, ph: Math.random() * TAU }));
+    stars = Array.from({ length: 90 }, () => ({ x: Math.random() * w, y: Math.random() * h * 0.6, r: Math.random() * 1.3 + 0.3, p: Math.random() * TAU }));
+  };
+  fit(); addEventListener("resize", fit);
+  const dark = () => (rootEl.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark";
+  const pileOf = (e, r) => {
+    let q = piles.get(e); const n = Math.ceil(r.width / 6) + 1;
+    if (!q) { q = { h: new Float32Array(n), rad: Math.min(parseFloat(getComputedStyle(e).borderTopLeftRadius) || 8, r.height / 2), cap: Math.min(20, Math.max(6, r.height * 0.14)) }; piles.set(e, q); }
+    else if (q.h.length !== n) { const g = new Float32Array(n); g.set(q.h.subarray(0, Math.min(n, q.h.length))); q.h = g; }
+    return q;
+  };
+  const land = (e, r, p) => {
+    const q = pileOf(e, r); q.any = true; const i = Math.round((p.x - r.left) / 6), a = 0.9 + p.z * 1.2;
+    for (let d = -3; d <= 3; d++) { const j = i + d; if (j >= 0 && j < q.h.length) q.h[j] = Math.min(q.cap, q.h[j] + a * (1 - Math.abs(d) * 0.22)); }
+  };
+  const icicles = (q, r) => {
+    if (!q.ic) { q.ic = []; for (let px = q.rad + 8; px < r.width - q.rad - 8; px += 10 + Math.random() * 26) q.ic.push([px, 3 + Math.random() * 9, 2.5 + Math.random() * 3]); }
+    const y = r.bottom - 1; o.fillStyle = "rgba(236,246,255,.8)"; o.strokeStyle = "rgba(140,175,225,.6)"; o.lineWidth = 0.8;
+    for (const [px, l, wd] of q.ic) { if (px > r.width - q.rad) continue; o.beginPath(); o.moveTo(r.left + px - wd, y); o.lineTo(r.left + px, y + l); o.lineTo(r.left + px + wd, y); o.closePath(); o.fill(); o.stroke(); }
+  };
+  const COLS = ["#ff5a5a", "#ffd166", "#6ee7a0", "#6ea8ff"];
+  const swag = (x0, x1, y, sag, t, k0) => {
+    const n = Math.max(1, Math.round((x1 - x0) / 80)), S = (x1 - x0) / n; let k = k0;
+    o.strokeStyle = "rgba(120,140,170,.85)"; o.lineWidth = 1.2; o.beginPath(); o.moveTo(x0, y);
+    for (let i = 0; i < n; i++) o.quadraticCurveTo(x0 + (i + 0.5) * S, y + 2 * sag, x0 + (i + 1) * S, y);
+    o.stroke();
+    for (let i = 0; i < n; i++) for (const u of [0.22, 0.5, 0.78]) {
+      const ax = x0 + i * S, cx = ax + S / 2, bx = ax + S, X = (1 - u) ** 2 * ax + 2 * (1 - u) * u * cx + u * u * bx, Y = y + 4 * sag * u * (1 - u) + 3;
+      const a = 0.55 + 0.45 * Math.sin(t / 500 + k * 1.3);
+      o.fillStyle = COLS[k % 4]; o.globalAlpha = a * 0.28; o.beginPath(); o.arc(X, Y, 6, 0, TAU); o.fill();
+      o.globalAlpha = a; o.beginPath(); o.arc(X, Y, 2.6, 0, TAU); o.fill(); k++;
+    }
+    o.globalAlpha = 1;
+  };
+  const tree = (cx, base, hgt, t, k) => {
+    const w = hgt * 0.72;
+    o.fillStyle = "#6b4a2b"; o.fillRect(cx - hgt * 0.06, base - hgt * 0.1, hgt * 0.12, hgt * 0.12);
+    for (let i = 0; i < 3; i++) {
+      const top = base - hgt * (0.95 - i * 0.28), hw = w * (0.3 + i * 0.17);
+      o.fillStyle = i % 2 ? "#2f9e6b" : "#238a5a"; o.beginPath(); o.moveTo(cx, top); o.lineTo(cx + hw, top + hgt * 0.42); o.lineTo(cx - hw, top + hgt * 0.42); o.closePath(); o.fill();
+    }
+    o.fillStyle = "#ffd166"; o.globalAlpha = 0.7 + 0.3 * Math.sin(t / 300 + k); o.beginPath(); o.arc(cx, base - hgt * 0.98, hgt * 0.07, 0, TAU); o.fill();
+    [[-0.2, 0.28], [0.22, 0.33], [-0.1, 0.52], [0.13, 0.6], [0, 0.78]].forEach(([dx, dy], j) => {
+      o.fillStyle = COLS[(j + k) % 4]; o.globalAlpha = 0.5 + 0.5 * Math.abs(Math.sin(t / 450 + j * 1.7 + k));
+      o.beginPath(); o.arc(cx + dx * w * (1 - dy * 0.7), base - hgt * dy, Math.max(1.3, hgt * 0.05), 0, TAU); o.fill();
+    });
+    o.globalAlpha = 1;
+  };
+  let frame = 0;
+  (function tick(t) {
+    requestAnimationFrame(tick);
+    if (document.hidden) { last = t; return; }
+    const dt = Math.min(3, (t - last) / 16.7); last = t;
+    const wind = Math.sin(t / 5000) * 0.9 + 0.35, dk = dark(), S = dk ? SD : SL, K = WEATHER[wi], nAct = Math.round(baseN * K.n), wnd = wind * K.w + (K.id === "blizzard" ? 1.2 : 0);
+    x.clearRect(0, 0, w, h); o.clearRect(0, 0, w, h); frame++;
+    if (K.stars) { x.fillStyle = "#fff"; for (const q of stars) { x.globalAlpha = 0.2 + 0.7 * Math.abs(Math.sin(t / 900 + q.p)); x.fillRect(q.x, q.y, q.r, q.r); } x.globalAlpha = 1; }
+    if (K.meteor) {
+      if (Math.random() < 0.035 * dt) mets.push({ x: w * (0.3 + Math.random() * 0.7), y: Math.random() * h * 0.35, vx: -(9 + Math.random() * 7), vy: 5 + Math.random() * 4, life: 1 });
+      for (const m of mets) {
+        m.x += m.vx * dt; m.y += m.vy * dt; m.life -= 0.016 * dt;
+        const g = x.createLinearGradient(m.x, m.y, m.x - m.vx * 6, m.y - m.vy * 6); g.addColorStop(0, `rgba(255,255,255,${Math.max(0, m.life)})`); g.addColorStop(1, "rgba(255,255,255,0)");
+        x.strokeStyle = g; x.lineWidth = 2; x.beginPath(); x.moveTo(m.x, m.y); x.lineTo(m.x - m.vx * 6, m.y - m.vy * 6); x.stroke();
+      }
+      mets = mets.filter((m) => m.life > 0 && m.y < h);
+    }
+    if (K.storm) {
+      if (t > nextBolt) {
+        nextBolt = t + 2200 + Math.random() * 5200;
+        const x0 = w * (0.1 + Math.random() * 0.8), y1 = h * (0.45 + Math.random() * 0.4), main = [[x0, 0]]; let bx = x0, by = 0;
+        while (by < y1) { by += 12 + Math.random() * 22; bx += (Math.random() - 0.5) * 40; main.push([bx, by]); }
+        const br = [];
+        for (let k = 0; k < 2; k++) { const s0 = main[Math.floor(main.length * (0.3 + Math.random() * 0.4))], pts = [s0]; let qx = s0[0], qy = s0[1]; for (let j = 0; j < 5; j++) { qy += 10 + Math.random() * 16; qx += (Math.random() - 0.3) * 30 * (k ? 1 : -1); pts.push([qx, qy]); } br.push(pts); }
+        bolts.push({ t0: t, main, br }); setTimeout(thunder, 250 + Math.random() * 700);
+      }
+    }
+    for (const b of bolts) {
+      const a = t - b.t0, f = Math.max(0, 1 - a / 320) + (a > 140 ? Math.max(0, 1 - (a - 140) / 220) * 0.6 : 0); if (f <= 0) continue;
+      x.fillStyle = `rgba(210,225,255,${Math.min(0.55, f * 0.45)})`; x.fillRect(0, 0, w, h);
+      x.strokeStyle = `rgba(230,238,255,${Math.min(1, f)})`; x.shadowColor = "#9db8ff"; x.shadowBlur = 18; x.lineWidth = 2.4; x.lineJoin = "round";
+      x.beginPath(); b.main.forEach(([px, py], i) => (i ? x.lineTo(px, py) : x.moveTo(px, py))); x.stroke(); x.lineWidth = 1.2;
+      for (const pts of b.br) { x.beginPath(); pts.forEach(([px, py], i) => (i ? x.lineTo(px, py) : x.moveTo(px, py))); x.stroke(); }
+      x.shadowBlur = 0;
+    }
+    bolts = bolts.filter((b) => t - b.t0 < 700);
+    const R = [];
+    /* сугробы, сосульки, ёлки и гирлянды теперь привязаны к самим элементам (CSS и DOM) */
+    for (let ii = 0; ii < nAct && ii < fl.length; ii++) {
+      const p = fl[ii], y0 = p.y; p.y += p.vy * K.v * dt;
+      for (const [e, r, dc] of R) {
+        if (dc) continue;
+        if (y0 < r.top && p.y >= r.top && p.x > r.left + 6 && p.x < r.right - 6) {
+          if (p.z > 0.25 && Math.random() < 0.85) { land(e, r, p); p.y = -p.r; p.x = Math.random() * w; }
+          break;
+        }
+      } p.x += (Math.sin(t / 1100 + p.ph) * 0.45 + wnd * (0.35 + p.z)) * dt;
+      if (p.y > h + p.r) { p.y = -p.r; p.x = Math.random() * w; } else if (p.y < -p.r - 10) { p.y = h + p.r; p.x = Math.random() * w; }
+      if (p.x > w + p.r) p.x = -p.r; else if (p.x < -p.r) p.x = w + p.r;
+      if (K.rain) { x.globalAlpha = 0.25 + 0.4 * p.z; x.strokeStyle = dk ? "#bcd6ff" : "#5a86c0"; x.lineWidth = 0.8 + p.z * 0.9; x.beginPath(); x.moveTo(p.x, p.y); x.lineTo(p.x - wnd * 2.2, p.y - (8 + p.z * 14)); x.stroke(); }
+      else if (K.dot) { x.globalAlpha = K.hail ? 0.85 : 0.3 + 0.5 * p.z; x.fillStyle = K.dot[0]; x.beginPath(); x.arc(p.x, p.y, Math.max(1, (K.hail ? 1.2 + p.z * 1.8 : p.r) * K.dot[1]), 0, TAU); x.fill(); }
+      else { x.globalAlpha = 0.45 + 0.55 * p.z; x.drawImage(S, p.x - p.r, p.y - p.r, p.r * 2, p.r * 2); }
+    }
+    const CS = dark() ? CD : CL;
+    for (const c of cr.slice(0, Math.round(cr.length * K.c))) {
+      c.y += c.vy * dt; c.x += (Math.sin(t / 1500 + c.ph) * 0.5 + wnd * 0.6) * dt; c.rot += c.vr * dt;
+      if (c.y > h + 20) { c.y = -20; c.x = Math.random() * w; } if (c.x > w + 20) c.x = -20; else if (c.x < -20) c.x = w + 20;
+      x.save(); x.translate(c.x, c.y); x.rotate(c.rot); x.globalAlpha = 0.8; x.drawImage(CS, -c.s / 2, -c.s / 2, c.s, c.s); x.restore();
+    }
+    x.globalAlpha = 1;
+    for (let i = conf.length - 1; i >= 0; i--) {
+      const q = conf[i]; q.vy += 0.28 * dt; q.vx *= 0.99; q.x += q.vx * dt; q.y += q.vy * dt; q.rot += q.vr * dt; q.life -= 0.006 * dt;
+      if (q.life <= 0 || q.y > h + 20) { conf.splice(i, 1); continue; }
+      o.save(); o.globalAlpha = Math.min(1, q.life * 2); o.translate(q.x, q.y); o.rotate(q.rot); o.fillStyle = q.c; o.fillRect(-q.r, -q.r / 2, q.r * 2, q.r); o.restore();
+    }
+    for (const [e, r, dc] of R) {
+      if (dc) { swag(r.left + 12, r.right - 12, r.top - 1, 6, t, 0); if (r.width > 160) { tree(r.right - 24, r.top + 1, 26, t, 1); tree(r.right - 52, r.top + 1, 18, t, 3); } continue; }
+      const q = pileOf(e, r);
+      if (frame % 20 === 0) for (let i = 1; i < q.h.length - 1; i++) q.h[i] = (q.h[i - 1] + q.h[i] * 2 + q.h[i + 1]) / 4;
+      if (e.classList.contains("card")) icicles(q, r);
+      if (e.id === "lab") { swag(r.left + 24, r.right - 24, r.top + 4, 10, t, 5); tree(r.right - 40, r.top + 46, 38, t, 0); tree(r.right - 84, r.top + 46, 26, t, 2); tree(r.right - 112, r.top + 46, 18, t, 4); }
+      if (!q.any) continue;
+      const a0 = q.rad, a1 = r.width - q.rad, y = r.top + 1.5;
+      o.beginPath(); o.moveTo(r.left + a0, y);
+      for (let i = 0; i < q.h.length; i++) { const px = i * 6; if (px < a0 || px > a1) continue; o.lineTo(r.left + px, y - q.h[i] * Math.min(1, (px - a0) / 14, (a1 - px) / 14)); }
+      o.lineTo(r.left + a1, y); o.closePath();
+      const g = o.createLinearGradient(0, r.top - q.cap, 0, r.top + 3); g.addColorStop(0, "#ffffff"); g.addColorStop(1, "#d3e3f6");
+      o.fillStyle = g; o.fill(); o.strokeStyle = "rgba(140,175,225,.55)"; o.lineWidth = 1; o.stroke();
+    }
+  })(0);
+})();
+
+/* ---------- Гирлянда ---------- */
+(() => {
+  const COL = ["#ff5a5a", "#ffd166", "#6ee7a0", "#6ea8ff"];
+  const build = () => {
+    document.querySelector(".garland")?.remove();
+    const W = innerWidth, S = Math.max(110, W / 8), g = document.createElement("div"); g.className = "garland"; g.setAttribute("aria-hidden", "true");
+    let d = "M0,6", bulbs = "", k = 0;
+    for (let i = 0; i * S < W; i++) {
+      const x0 = i * S, x2 = x0 + S, cx = x0 + S / 2; d += ` Q${cx},${6 + 28} ${x2},6`;
+      for (const t of [0.2, 0.5, 0.8]) {
+        const bx = (1 - t) ** 2 * x0 + 2 * (1 - t) * t * cx + t ** 2 * x2, by = (1 - t) ** 2 * 6 + 2 * (1 - t) * t * 34 + t ** 2 * 6;
+        bulbs += `<i class="bulb" style="left:${bx.toFixed(1)}px;top:${by.toFixed(1)}px;--c:${COL[k % 4]};animation-delay:${((k * 0.7) % 2.6).toFixed(1)}s"></i>`; k++;
+      }
+    }
+    g.innerHTML = `<svg><path d="${d}" fill="none" style="stroke:var(--muted)" stroke-width="1.3" stroke-opacity=".7"/></svg>` + bulbs;
+    document.body.appendChild(g);
+  };
+  build(); let tm; addEventListener("resize", () => { clearTimeout(tm); tm = setTimeout(build, 200); });
+})();
+
+/* ---------- Ёлочки и гирлянды, привязанные к элементам ---------- */
+(() => {
+  const COLS = ["#ff5a5a", "#ffd166", "#6ee7a0", "#6ea8ff"];
+  const dot = (x, y, r, c, k) => `<g class="bl" style="animation-delay:${((k * 0.45) % 2.4).toFixed(2)}s"><circle cx="${x}" cy="${y}" r="${(r * 2.3).toFixed(1)}" fill="${c}" opacity=".22"/><circle cx="${x}" cy="${y}" r="${r.toFixed(1)}" fill="${c}"/></g>`;
+  const fir = (cx, base, hh, k) => {
+    const w = hh * 0.72; let g = `<rect x="${(cx - hh * 0.06).toFixed(1)}" y="${(base - hh * 0.1).toFixed(1)}" width="${(hh * 0.12).toFixed(1)}" height="${(hh * 0.12).toFixed(1)}" fill="#6b4a2b"/>`;
+    for (let i = 0; i < 3; i++) { const top = base - hh * (0.95 - i * 0.28), hw = w * (0.3 + i * 0.17); g += `<polygon points="${cx},${top.toFixed(1)} ${(cx + hw).toFixed(1)},${(top + hh * 0.42).toFixed(1)} ${(cx - hw).toFixed(1)},${(top + hh * 0.42).toFixed(1)}" fill="${i % 2 ? "#2f9e6b" : "#238a5a"}"/>`; }
+    g += dot(cx, base - hh * 0.98, hh * 0.07, "#ffd166", k);
+    [[-0.2, 0.28], [0.22, 0.33], [-0.1, 0.52], [0.13, 0.6], [0, 0.78]].forEach(([dx, dy], j) => { g += dot((cx + dx * w * (1 - dy * 0.7)).toFixed(1), (base - hh * dy).toFixed(1), Math.max(1.3, hh * 0.05), COLS[(j + k) % 4], j + k); });
+    return g;
+  };
+  const swag = (W, y0, sag, k0) => {
+    const x0 = 12, n = Math.max(1, Math.round((W - 24) / 80)), S = (W - 24) / n; let d = `M${x0},${y0}`, b = "", k = k0;
+    for (let i = 0; i < n; i++) {
+      const ax = x0 + i * S, cx = ax + S / 2, bx = ax + S; d += ` Q${cx},${y0 + 2 * sag} ${bx},${y0}`;
+      for (const u of [0.22, 0.5, 0.78]) { b += dot(((1 - u) ** 2 * ax + 2 * (1 - u) * u * cx + u * u * bx).toFixed(1), (y0 + 4 * sag * u * (1 - u) + 3).toFixed(1), 2.6, COLS[k % 4], k); k++; }
+    }
+    return `<path d="${d}" fill="none" stroke="rgba(120,140,170,.85)" stroke-width="1.2"/>` + b;
+  };
+
+  const deerSvg = () => '<line class="lg" x1="8" y1="13" x2="8" y2="20"/><line class="lg o" x1="10.5" y1="13" x2="10.5" y2="20"/><line class="lg o" x1="15" y1="13" x2="15" y2="20"/><line class="lg" x1="17.5" y1="13" x2="17.5" y2="20"/>'
+    + '<g class="bd"><ellipse cx="12.5" cy="10" rx="8.5" ry="4.4" fill="#b5773f"/><path d="M18 8 L22 4" stroke="#b5773f" stroke-width="2.8" stroke-linecap="round"/><ellipse cx="23.4" cy="4" rx="3.1" ry="2.2" fill="#b5773f"/>'
+    + '<circle cx="26.2" cy="4.3" r="2.9" fill="#ff3b3b" opacity=".28"/><circle cx="26.2" cy="4.3" r="1.25" fill="#ff3b3b"/>'
+    + '<path d="M22.6 2.2 L21.2 -2 M21.9 -.3 L19.9 -1.2 M24 2.2 L25.4 -2 M25.2 -.3 L27.2 -1.2" stroke="#8a5a2b" stroke-width="1" stroke-linecap="round" fill="none"/>'
+    + '<circle cx="4" cy="8.8" r="1.7" fill="#fff"/><rect x="9" y="6.2" width="7" height="2" rx="1" fill="#c0392b" opacity=".9"/><circle cx="12.5" cy="9" r=".9" fill="#ffd166"/></g>';
+  const deer = (x, base, sc) => `<g transform="translate(${x.toFixed(1)},${(base - 20 * sc).toFixed(1)}) scale(${sc})"><g class="dr a">${deerSvg()}</g><g class="dr b"><g transform="translate(28,0) scale(-1,1)">${deerSvg()}</g></g></g>`;
+  const items = [];
+  const adorn = (E, big) => {
+    const D = document.createElement("div"); D.className = "adorn"; D.setAttribute("aria-hidden", "true"); let lastW = -1;
+    const place = () => {
+      const P = big ? E : E.offsetParent;
+      if (!P || !E.offsetWidth) { D.style.display = "none"; return; }
+      D.style.display = ""; if (D.parentNode !== P) P.appendChild(D);
+      const W = E.offsetWidth;
+      D.style.left = (big ? 0 : E.offsetLeft) + "px"; D.style.top = (big ? 0 : E.offsetTop - 32) + "px"; D.style.width = W + "px";
+      if (W !== lastW) {
+        lastW = W;
+        D.innerHTML = "<svg>" + (big ? swag(W, 8, 10, 5) + fir(W - 40, 46, 38, 0) + fir(W - 84, 46, 26, 2) + fir(W - 112, 46, 18, 4) + deer(W - 260, 46, 1.3)
+          : swag(W, 32, 6, 0) + (W > 160 ? fir(W - 24, 33, 26, 1) + fir(W - 52, 33, 18, 3) : "") + (W > 260 ? deer(W - 140, 33, 0.9) : "")) + "</svg>";
+      }
+    };
+    items.push(place); place(); return place;
+  };
+  const all = () => items.forEach((f) => f());
+  const ro = new ResizeObserver(all); ro.observe(document.body);
+  document.querySelectorAll("#key,#task,#sampleIn,#sampleOut,#cCode,#cIn,#cExp,#mine,.codebox").forEach((e) => { adorn(e, false); ro.observe(e); });
+  const tc = $("tests"); adorn(tc, true); ro.observe(tc);
+  addEventListener("resize", all); addEventListener("load", all); setTimeout(all, 700);
+})();
+
+/* ---------- Ещё плюшки: вставка условия, разбор примеров, diff, отмена, эконом-режим, горячие клавиши ---------- */
+const IN_RE = "(?:Пример(?:ы)?\\s+(?:ввода|входных\\s+данных)|Sample\\s+Input|Example\\s+Input)", OUT_RE = "(?:Пример(?:ы)?\\s+(?:вывода|выходных\\s+данных)|Sample\\s+Output|Example\\s+Output)";
+function splitSamples(t) {
+  const m = t.match(new RegExp(IN_RE + "\\s*:?\\s*\\n([\\s\\S]*?)\\n\\s*" + OUT_RE + "\\s*:?\\s*\\n([\\s\\S]*?)(?=\\n\\s*(?:Примечани|Пояснени|Note|Explanation|Замечани)|$)", "i"));
+  return m ? { task: (t.slice(0, m.index) + "\n" + t.slice(m.index + m[0].length)).replace(/\n{3,}/g, "\n\n").trim(), sIn: m[1].trim(), sOut: m[2].trim() } : null;
+}
+const doSplit = () => {
+  const r = splitSamples($("task").value); if (!r) return setStatus("Не нашёл блоки «Пример ввода» и «Пример вывода» в условии.", "error");
+  $("task").value = r.task; $("sampleIn").value = r.sIn; $("sampleOut").value = r.sOut;
+  for (const [id, k] of [["task", "cs_task"], ["sampleIn", "cs_sin"], ["sampleOut", "cs_sout"]]) store(() => localStorage.setItem(k, $(id).value));
+  upd(); setStatus("Примеры выделены в отдельные поля.", "ok");
+};
+$("split").addEventListener("click", doSplit);
+$("paste").addEventListener("click", async () => {
+  try {
+    const t = await navigator.clipboard.readText(); if (!t.trim()) return setStatus("Буфер обмена пуст.", "error");
+    $("task").value = t; upd(); if (splitSamples(t)) doSplit(); else setStatus("Условие вставлено.", "ok");
+  } catch (e) { setStatus("Браузер не дал доступ к буферу — вставьте текст вручную (Ctrl+V).", "error"); }
+});
+const firstDiff = (got, exp) => {
+  const a = (got || "").trim().split(/\r?\n/), b = (exp || "").trim().split(/\r?\n/), n = Math.max(a.length, b.length);
+  for (let i = 0; i < n; i++) if ((a[i] ?? "").trim() !== (b[i] ?? "").trim()) return `Строка ${i + 1}: получено «${(a[i] ?? "(нет строки)").slice(0, 80)}», ожидалось «${(b[i] ?? "(нет строки)").slice(0, 80)}»`;
+  return "Различаются только пробелы или переносы строк.";
+};
+const undoStack = []; let skipUndo = false;
+$("undo").addEventListener("click", () => {
+  const u = undoStack.pop(); if (!u) return;
+  skipUndo = true; try { show(u.code, u.expl || "", ["↩️ прошлая версия"], u.item); } finally { skipUndo = false; }
+  if (!undoStack.length) $("undo").classList.add("hidden");
+});
+const saveUI = () => store(() => localStorage.setItem("cs_ui", JSON.stringify({ mode, effort, persona: $("personaOn").checked, eco: $("eco").checked })));
+$("eco").addEventListener("change", () => {
+  if ($("eco").checked) {
+    effort = "low"; [...$("effort").children].forEach((x) => x.classList.toggle("on", x.dataset.v === "low")); $("personaOn").checked = false;
+    setStatus("Эконом-режим: быстрое размышление, без голоса персонажа, лимит ответа −40%.", "ok");
+  }
+  saveUI();
+});
+for (const id of ["mode", "effort"]) $(id).addEventListener("click", () => setTimeout(saveUI));
+$("personaOn").addEventListener("change", saveUI);
+{
+  const u = store(() => JSON.parse(localStorage.getItem("cs_ui")));
+  if (u) {
+    if (u.mode) { mode = u.mode; [...$("mode").children].forEach((x) => x.classList.toggle("on", x.dataset.v === mode)); }
+    if (u.effort) { effort = u.effort; [...$("effort").children].forEach((x) => x.classList.toggle("on", x.dataset.v === effort)); }
+    $("personaOn").checked = u.persona !== false; $("eco").checked = !!u.eco;
+  }
+}
+addEventListener("keydown", (e) => {
+  if (!e.altKey || e.ctrlKey || e.metaKey) return;
+  const map = { KeyR: () => { showPage("comp"); runCompiler(); }, KeyC: () => $("copy").click(), KeyH: () => { profOpen(true); $("profTabs").children[1].click(); }, KeyP: () => { profOpen(true); $("profTabs").children[0].click(); }, KeyW: () => setWeather((wi + 1) % WEATHER.length, true), KeyT: () => $("themeBtn").click() };
+  if (map[e.code]) { e.preventDefault(); map[e.code](); }
+});
+/* ---------- Judge0 (время и память), настройки ---------- */
+async function viaJudge0(code, stdin) {
+  const url = ($("jurl").value.trim() || "https://ce.judge0.com").replace(/\/$/, "");
+  let r = await fetch(url + "/submissions?base64_encoded=false", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ source_code: code, language_id: +$("jlang").value, stdin, compiler_options: "-O2 -std=c++17" }) });
+  let d = await r.json().catch(() => ({}));
+  if (!r.ok || !d.token) throw Object.assign(new Error("Judge0 вернул " + r.status), { http: true });
+  for (let i = 0; i < 30; i++) {
+    await new Promise((s) => setTimeout(s, 800));
+    r = await fetch(url + "/submissions/" + d.token + "?base64_encoded=false"); d = await r.json();
+    if (d.status && d.status.id > 2) break;
+  }
+  if (!d.status || d.status.id <= 2) throw Object.assign(new Error("Judge0 не ответил вовремя"), { http: true });
+  const ok = d.status.id === 3, ce = d.status.id === 6;
+  return { status: ok ? "0" : "1", signal: ok || ce ? "" : d.status.description, compiler_error: ce ? d.compile_output || "" : "", program_output: d.stdout || "",
+    program_error: [d.stderr, ce ? "" : d.message].filter(Boolean).join("\n"), ms: d.time != null ? Math.round(parseFloat(d.time) * 1000) : null, mem: d.memory, via: "Judge0" };
+}
+{
+  const j = store(() => JSON.parse(localStorage.getItem("cs_j0"))) || {}, sj = () => store(() => localStorage.setItem("cs_j0", JSON.stringify({ url: $("jurl").value.trim(), lang: $("jlang").value })));
+  $("jurl").value = j.url || ""; $("jlang").value = j.lang || "54"; $("jurl").addEventListener("input", sj); $("jlang").addEventListener("change", sj);
+}
+$("cCode").addEventListener("keydown", (e) => {
+  if (e.key !== "Tab") return;
+  e.preventDefault(); e.target.setRangeText("    ", e.target.selectionStart, e.target.selectionEnd, "end"); e.target.dispatchEvent(new Event("input"));
+});
+
+/* ---------- Практика и тест ---------- */
+const tag = (s, t) => { const m = s.match(new RegExp("<" + t + ">([\\s\\S]*?)</" + t + ">")); return m ? m[1].trim() : ""; };
+async function ai(p, mt) {
+  const d = await askGroq([{ role: "user", content: p }], mt), u = d.usage || {};
+  P.prompt += u.prompt_tokens || 0; P.comp += u.completion_tokens || 0; P.days[D()] = today() + (u.total_tokens || 0); saveP();
+  const c = d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content;
+  if (!c || !c.trim()) throw new Error("Пустой ответ модели — повторите.");
+  return clean(c);
+}
+async function busy(b, label, f, out) {
+  const o = b.textContent, m = $(out || "pStat"); b.disabled = true; b.textContent = label; m.textContent = ""; m.style.color = "";
+  try { await f(); } catch (e) { m.textContent = e.message || String(e); m.style.color = "var(--err)"; }
+  b.disabled = false; b.textContent = o;
+}
+let ptask = null;
+$("pGen").addEventListener("click", () => busy($("pGen"), "Генерирую…", async () => {
+  const raw = await ai(`Придумай одну учебную задачу по программированию на C++ уровня: ${$("lvl2").value}. Ответь строго в формате:\n<title>короткое название</title>\n<task>условие на русском с форматом входа/выхода и примером</task>\nБез другого текста.`, 1200);
+  ptask = { title: tag(raw, "title"), task: tag(raw, "task") };
+  if (!ptask.task) throw new Error("Не удалось получить задачу, попробуйте ещё раз.");
+  $("pTitle").textContent = "★ " + ptask.title; $("pStm").textContent = ptask.task; $("mine").value = "";
+  $("pTask").classList.remove("hidden"); $("pRes").classList.add("hidden");
+}));
+$("pChk").addEventListener("click", () => busy($("pChk"), "Проверяю…", async () => {
+  const m = $("mine").value.trim(); if (!ptask) return; if (!m) throw new Error("Сначала напишите решение.");
+  const r = $("pRes"); r.classList.remove("hidden"); r.innerHTML = '<div class="expl">Проверяю…</div>';
+  const raw = await ai(`Ты проверяешь решение учебной задачи по C++. Условие:\n${ptask.task}\n\nКод ученика:\n${m}\n\nОтветь по-русски, кратко (до 6 строк): верно ли решение, найденные ошибки и подсказка, как исправить. Полный готовый код не пиши.`, 900);
+  r.innerHTML = '<div class="expl">' + renderMd(raw) + "</div>"; fx("ok");
+}));
+$("pRef").addEventListener("click", () => busy($("pRef"), "Решаю…", async () => {
+  if (!ptask) return; const r = $("pRes"); r.classList.remove("hidden"); r.innerHTML = '<div class="expl">Решаю…</div>';
+  const { code, expl } = parseAnswer(await ai(SYSTEM_PROMPT + "\n\nУСЛОВИЕ ЗАДАЧИ:\n" + ptask.task, 2500));
+  r.innerHTML = '<div class="codebox"><div class="codebar"><span>эталон · main.cpp</span></div><pre><code id="refCode"></code></pre></div><div class="expl" style="margin-top:14px"></div>';
+  $("refCode").innerHTML = highlightCpp(code); r.lastChild.innerHTML = expl ? renderMd(expl) : "";
+}));
+$("pRun").addEventListener("click", () => { if (!$("mine").value.trim()) return; $("cCode").value = $("mine").value; $("cCode").dispatchEvent(new Event("input")); showPage("comp"); });
+let quiz = [];
+$("qGen").addEventListener("click", () => busy($("qGen"), "Генерирую…", async () => {
+  $("qBox").innerHTML = ""; $("qRes").textContent = "";
+  const raw = await ai(`Составь тест из 5 вопросов по C++ уровня: ${$("lvl2").value}. Ответь ТОЛЬКО JSON-массивом без пояснений и без markdown: [{"q":"вопрос","o":["вариант1","вариант2","вариант3","вариант4"],"a":0,"e":"краткое пояснение"}]. a — индекс верного варианта (0-3). Вопросы на русском, переносы строк в коде записывай как \\n.`, 2500);
+  const m = raw.match(/\[[\s\S]*\]/); if (!m) throw new Error("Модель вернула не JSON — повторите.");
+  try { quiz = JSON.parse(m[0]).filter((it) => it && Array.isArray(it.o)).slice(0, 5); } catch (e) { throw new Error("Не удалось разобрать тест — повторите."); }
+  if (!quiz.length) throw new Error("Тест пуст — повторите.");
+  $("qBox").innerHTML = quiz.map((it, i) => `<div class="qz"><div style="white-space:pre-wrap;font-weight:600">${i + 1}. ${escapeHtml(String(it.q))}</div>` +
+    it.o.map((o, j) => `<label><input type="radio" name="q${i}" value="${j}">${escapeHtml(String(o))}</label>`).join("") + `<div class="hint" id="qe${i}"></div></div>`).join("") +
+    '<button type="button" class="ghost" id="qChk">Проверить ответы</button>';
+  $("qChk").onclick = () => {
+    let s = 0;
+    quiz.forEach((it, i) => {
+      const c = document.querySelector(`input[name=q${i}]:checked`), ok = c && +c.value === it.a; if (ok) s++;
+      const e = $("qe" + i); e.style.color = ok ? "var(--ok)" : "var(--err)"; e.textContent = (ok ? "✓ верно. " : "✗ неверно. Правильно: " + it.o[it.a] + ". ") + (it.e || "");
+    });
+    $("qRes").textContent = "Результат: " + s + " / " + quiz.length; fx(s === quiz.length ? "win" : s >= 3 ? "ok" : "bad");
+  };
+}, "qRes"));
+/* ---------- Без ИИ: встроенная база классических задач ---------- */
+const H = "#include <bits/stdc++.h>\nusing namespace std;\n\n";
+const LIB = [
+["Сумма двух чисел","сумм,двух чис,сложи,a и b",`Даны два целых числа a и b. Выведите их сумму.\nВвод: a и b через пробел.`,"2 3","5",`int main() {\n    long long a, b;\n    cin >> a >> b;\n    cout << a + b << endl;\n}`,"Читаем два числа в long long и печатаем сумму. O(1)."],
+["Сумма чётных элементов","четн,сумм,массив,элемент",`Дан массив из n чисел. Найдите сумму чётных элементов.\nВвод: n, затем n чисел.`,"5\n1 2 3 4 6","12",`int main() {\n    int n;\n    cin >> n;\n    long long s = 0;\n    for (int i = 0; i < n; i++) {\n        long long x;\n        cin >> x;\n        if (x % 2 == 0) s += x;\n    }\n    cout << s << endl;\n}`,"Один проход: прибавляем элемент, если он делится на 2. O(n)."],
+["Максимум и минимум","максим,миним,наибольш,наименьш,массив,элемент",`Дан массив из n чисел. Выведите максимальный и минимальный элементы.\nВвод: n, затем n чисел.`,"5\n3 -1 7 2 5","7 -1",`int main() {\n    int n;\n    cin >> n;\n    vector<long long> a(n);\n    for (auto &x : a) cin >> x;\n    cout << *max_element(a.begin(), a.end()) << " " << *min_element(a.begin(), a.end()) << endl;\n}`,"max_element и min_element находят экстремумы за один проход. O(n)."],
+["Максимальная сумма подотрезка","подотрез,подмассив,непрерыв,наибольш,сумм,максимальная сумма",`Дан массив из n чисел. Найдите наибольшую сумму непрерывного подотрезка.\nВвод: n, затем n чисел.`,"6\n-2 1 -3 4 -1 2","5",`int main() {\n    int n;\n    cin >> n;\n    long long best = LLONG_MIN, cur = 0;\n    for (int i = 0; i < n; i++) {\n        long long x;\n        cin >> x;\n        cur = max(x, cur + x);   // продолжить отрезок или начать заново\n        best = max(best, cur);\n    }\n    cout << best << endl;\n}`,"Алгоритм Кадана: cur — лучшая сумма отрезка, оканчивающегося в текущей позиции. O(n), память O(1)."],
+["Сортировка массива","сортир,упорядоч,по возрастанию,по убыванию,отсортир",`Дан массив из n чисел. Выведите его по возрастанию.\nВвод: n, затем n чисел.`,"4\n5 2 9 1","1 2 5 9",`int main() {\n    int n;\n    cin >> n;\n    vector<long long> a(n);\n    for (auto &x : a) cin >> x;\n    sort(a.begin(), a.end());\n    for (auto x : a) cout << x << " ";\n    cout << endl;\n}`,"Стандартная сортировка std::sort. O(n log n)."],
+["Проверка на простоту","прост",`Дано число n. Выведите YES, если оно простое, иначе NO.`,"17","YES",`int main() {\n    long long n;\n    cin >> n;\n    bool p = n > 1;\n    for (long long i = 2; i * i <= n && p; i++)\n        if (n % i == 0) p = false;\n    cout << (p ? "YES" : "NO") << endl;\n}`,"Ищем делитель до корня из n. O(√n)."],
+["НОД и НОК","нод,нок,наибольший общий,наименьшее общее,общий делитель",`Даны числа a и b. Выведите их НОД и НОК.`,"12 18","6 36",`int main() {\n    long long a, b;\n    cin >> a >> b;\n    long long g = __gcd(a, b);\n    cout << g << " " << a / g * b << endl;   // НОК = a / НОД * b\n}`,"НОД считает алгоритм Евклида, НОК = a / НОД · b (деление первым — чтобы не было переполнения). O(log min(a,b))."],
+["Число Фибоначчи","фибоначч",`Дано n. Выведите n-е число Фибоначчи (F0 = 0, F1 = 1).`,"10","55",`int main() {\n    int n;\n    cin >> n;\n    long long a = 0, b = 1;\n    for (int i = 0; i < n; i++) {\n        long long t = a + b;\n        a = b;\n        b = t;\n    }\n    cout << a << endl;\n}`,"Храним две последние величины и сдвигаем их n раз. O(n), память O(1)."],
+["Палиндром","палиндр",`Дана строка s. Выведите YES, если она палиндром, иначе NO.`,"level","YES",`int main() {\n    string s, t;\n    cin >> s;\n    t = s;\n    reverse(t.begin(), t.end());\n    cout << (s == t ? "YES" : "NO") << endl;\n}`,"Сравниваем строку с её развернутой копией. O(n)."],
+["Сумма цифр","сумма цифр,цифр",`Дана строка s. Найдите сумму её цифр.`,"a1b2c3","6",`int main() {\n    string s;\n    cin >> s;\n    int r = 0;\n    for (char c : s)\n        if (isdigit(c)) r += c - '0';\n    cout << r << endl;\n}`,"Идём по символам и складываем значения цифр. O(n)."],
+["Бинарный поиск","бинарн,двоичный поиск,отсортированн",`Дан отсортированный массив из n чисел и число x. Выведите номер x (с 1) или -1.\nВвод: n и x, затем массив.`,"5 7\n1 3 5 7 9","4",`int main() {\n    int n, x;\n    cin >> n >> x;\n    vector<int> a(n);\n    for (auto &v : a) cin >> v;\n    int i = lower_bound(a.begin(), a.end(), x) - a.begin();\n    if (i < n && a[i] == x) cout << i + 1 << endl;\n    else cout << -1 << endl;\n}`,"lower_bound находит первую позицию не меньше x. O(log n)."],
+["Наибольшая возрастающая подпоследовательность","возрастающ,подпоследовательн,lis",`Дан массив из n чисел. Найдите длину наибольшей строго возрастающей подпоследовательности.`,"8\n5 2 8 6 3 6 9 7","4",`int main() {\n    int n;\n    cin >> n;\n    vector<int> d;\n    for (int i = 0; i < n; i++) {\n        int x;\n        cin >> x;\n        auto it = lower_bound(d.begin(), d.end(), x);\n        if (it == d.end()) d.push_back(x);\n        else *it = x;\n    }\n    cout << d.size() << endl;\n}`,"d[k] — наименьший хвост возрастающей подпоследовательности длины k+1. Для каждого числа бинарным поиском находим место. O(n log n)."],
+["Кратчайшие пути (Дейкстра)","кратчайш,граф,вершин,ребер,дейкстр,вес",`Неориентированный граф из n вершин и m рёбер с неотрицательными весами. Найдите кратчайшие расстояния от вершины 1 до всех (-1, если недостижима).\nВвод: n и m, затем m строк u v w.`,"4 4\n1 2 1\n2 3 2\n3 4 3\n1 4 10","0 1 3 6",`int main() {\n    int n, m;\n    cin >> n >> m;\n    vector<vector<pair<int, long long>>> g(n + 1);\n    while (m--) {\n        int u, v;\n        long long w;\n        cin >> u >> v >> w;\n        g[u].push_back({v, w});\n        g[v].push_back({u, w});\n    }\n    const long long INF = LLONG_MAX / 4;\n    vector<long long> d(n + 1, INF);\n    priority_queue<pair<long long, int>, vector<pair<long long, int>>, greater<>> q;\n    d[1] = 0;\n    q.push({0, 1});\n    while (!q.empty()) {\n        auto [dist, u] = q.top();\n        q.pop();\n        if (dist > d[u]) continue;\n        for (auto [v, w] : g[u])\n            if (d[u] + w < d[v]) {\n                d[v] = d[u] + w;\n                q.push({d[v], v});\n            }\n    }\n    for (int i = 1; i <= n; i++) cout << (d[i] == INF ? -1 : d[i]) << " ";\n    cout << endl;\n}`,"Алгоритм Дейкстры с очередью с приоритетом: всегда извлекаем вершину с наименьшим расстоянием и релаксируем рёбра. O((n+m) log n)."],
+["Рюкзак 0/1","рюкзак,стоимост,предмет",`Есть n предметов с весом w и стоимостью c, вместимость рюкзака W. Найдите максимальную суммарную стоимость.\nВвод: n и W, затем n строк w c.`,"3 5\n2 3\n3 4\n4 5","7",`int main() {\n    int n, W;\n    cin >> n >> W;\n    vector<long long> dp(W + 1, 0);\n    for (int i = 0; i < n; i++) {\n        int w;\n        long long c;\n        cin >> w >> c;\n        for (int j = W; j >= w; j--)   // назад, чтобы предмет брался один раз\n            dp[j] = max(dp[j], dp[j - w] + c);\n    }\n    cout << dp[W] << endl;\n}`,"Динамика по вместимости: dp[j] — лучшая стоимость при весе не больше j. O(n·W)."],
+["Размен монет (число способов)","размен,монет,номинал,способ",`Сколькими способами можно набрать сумму N монетами k номиналов (порядок не важен)? Ответ по модулю 1e9+7.\nВвод: N и k, затем k номиналов.`,"5 2\n1 2","3",`int main() {\n    int N, k;\n    cin >> N >> k;\n    const long long MOD = 1000000007;\n    vector<long long> dp(N + 1, 0);\n    dp[0] = 1;\n    for (int i = 0; i < k; i++) {\n        int a;\n        cin >> a;\n        for (int s = a; s <= N; s++) dp[s] = (dp[s] + dp[s - a]) % MOD;\n    }\n    cout << dp[N] << endl;\n}`,"Перебираем номиналы во внешнем цикле — так каждая комбинация считается один раз. O(N·k)."],
+["Подстрока без повторов","подстрок,повторяющ,без повтор",`Дана строка s. Найдите длину наибольшей подстроки без повторяющихся символов.`,"abcabcbb","3",`int main() {\n    string s;\n    cin >> s;\n    vector<int> last(256, -1);\n    int best = 0, l = 0;\n    for (int i = 0; i < (int)s.size(); i++) {\n        unsigned char c = s[i];\n        l = max(l, last[c] + 1);   // сдвигаем левую границу за прошлое вхождение\n        last[c] = i;\n        best = max(best, i - l + 1);\n    }\n    cout << best << endl;\n}`,"Метод скользящего окна: помним последнюю позицию каждого символа. O(n)."],
+["Решето Эратосфена","решет,эратосфен,все простые,простые числа",`Дано n. Выведите все простые числа от 2 до n.`,"20","2 3 5 7 11 13 17 19",`int main() {\n    int n;\n    cin >> n;\n    vector<bool> p(n + 1, true);\n    p[0] = false;\n    if (n >= 1) p[1] = false;\n    for (long long i = 2; i * i <= n; i++)\n        if (p[i])\n            for (long long j = i * i; j <= n; j += i) p[j] = false;\n    for (int i = 2; i <= n; i++)\n        if (p[i]) cout << i << " ";\n    cout << endl;\n}`,"Для каждого простого вычёркиваем его кратные, начиная с квадрата. O(n log log n)."]
+].map(([n, k, t, i, o, c, e]) => ({ n, k: k.split(","), t, i, o, c: H + c, e }));
+$("lib").innerHTML = '<option value="">📚 Готовая задача из базы (' + LIB.length + ')…</option>' + LIB.map((p, i) => `<option value="${i}">${escapeHtml(p.n)}</option>`).join("");
+function solveLocal(note) {
+  const task = $("task").value.trim(); if (!task) return setStatus("Напишите условие задачи или выберите её из базы.", "error");
+  const t = ($("task").value + " " + $("sampleIn").value).toLowerCase().replace(/ё/g, "е");
+  const sc = LIB.map((p) => [p, p.k.reduce((s, w) => s + (t.includes(w) ? (w.length > 4 ? 2 : 1) : 0), 0)]).sort((a, b) => b[1] - a[1]);
+  if (!sc[0] || sc[0][1] < 2) return setStatus("В базе нет похожей задачи. Выберите одну из " + LIB.length + " готовых в списке или подключите ИИ.", "error");
+  const p = sc[0][0]; fmtTried = true;
+  show(p.c, p.e, ["без ИИ", p.n, "0 токенов"], null);
+  const sIn = $("sampleIn").value.trim(), sOut = $("sampleOut").value.trim();
+  if (sIn) checkSample(sIn, sOut);
+  setStatus((note ? "Ключа нет — решение найдено в локальной базе: " : "Решение из локальной базы: ") + p.n + ". Проверьте, что условие совпадает с вашим.", "ok");
+}
+$("lib").addEventListener("change", (e) => {
+  const p = LIB[e.target.value]; if (!p) return;
+  $("task").value = p.t; $("sampleIn").value = p.i; $("sampleOut").value = p.o; upd();
+  for (const [id, k] of [["task", "cs_task"], ["sampleIn", "cs_sin"], ["sampleOut", "cs_sout"]]) store(() => localStorage.setItem(k, $(id).value));
+  mode = "local"; [...$("mode").children].forEach((x) => x.classList.toggle("on", x.dataset.v === mode)); saveUI(); solveLocal(); e.target.value = "";
+});
+/* ---------- Расширение базы ---------- */
+LIB.push(...[
+["Разворот строки","разверн,реверс,задом наперед,обратном порядке",`Дана строка s. Выведите её в обратном порядке.`,"hello","olleh",`int main() {\n    string s;\n    cin >> s;\n    reverse(s.begin(), s.end());\n    cout << s << endl;\n}`,"std::reverse разворачивает строку на месте. O(n)."],
+["Количество гласных","гласн",`Дана строка из латинских букв. Посчитайте количество гласных (aeiou).`,"programming","3",`int main() {\n    string s;\n    cin >> s;\n    int c = 0;\n    for (char ch : s)\n        if (string("aeiouAEIOU").find(ch) != string::npos) c++;\n    cout << c << endl;\n}`,"Для каждого символа проверяем, входит ли он в строку гласных. O(n)."],
+["Самый частый элемент","чаще всего,самый частый,частот,встречается",`Дан массив из n чисел. Выведите число, которое встречается чаще всех (при равенстве — наименьшее).`,"6\n3 1 3 2 1 3","3",`int main() {\n    int n;\n    cin >> n;\n    map<long long, int> cnt;\n    for (int i = 0; i < n; i++) {\n        long long x;\n        cin >> x;\n        cnt[x]++;\n    }\n    int best = 0;\n    long long ans = 0;\n    for (auto [v, c] : cnt)\n        if (c > best) { best = c; ans = v; }\n    cout << ans << endl;\n}`,"Считаем вхождения в map (ключи упорядочены), берём первое максимальное. O(n log n)."],
+["Суммы на отрезке (префиксные суммы)","на отрезке,префикс,запрос,сумму на",`Дан массив из n чисел и q запросов l r. Для каждого выведите сумму a[l..r] (нумерация с 1).\nВвод: n и q, массив, затем q строк l r.`,"5 2\n1 2 3 4 5\n1 3\n2 5","6\n14",`int main() {\n    int n, q;\n    cin >> n >> q;\n    vector<long long> p(n + 1, 0);\n    for (int i = 1; i <= n; i++) {\n        long long x;\n        cin >> x;\n        p[i] = p[i - 1] + x;\n    }\n    while (q--) {\n        int l, r;\n        cin >> l >> r;\n        cout << p[r] - p[l - 1] << "\\n";\n    }\n}`,"p[i] — сумма первых i элементов, ответ на запрос p[r] − p[l−1]. Предподсчёт O(n), запрос O(1)."],
+["Количество различных элементов","различн,уникальн,разных",`Дан массив из n чисел. Сколько в нём различных значений?`,"6\n1 2 2 3 3 3","3",`int main() {\n    int n;\n    cin >> n;\n    set<long long> s;\n    for (int i = 0; i < n; i++) {\n        long long x;\n        cin >> x;\n        s.insert(x);\n    }\n    cout << s.size() << endl;\n}`,"set хранит только уникальные значения. O(n log n)."],
+["Степень по модулю","степен,по модулю,возведен",`Даны a, b и m. Выведите a^b mod m.`,"2 10 1000","24",`int main() {\n    long long a, b, m;\n    cin >> a >> b >> m;\n    long long r = 1 % m;\n    a %= m;\n    while (b) {\n        if (b & 1) r = r * a % m;\n        a = a * a % m;\n        b >>= 1;\n    }\n    cout << r << endl;\n}`,"Быстрое возведение: разбираем b по битам, возводя a в квадрат. O(log b)."],
+["Нули на конце факториала","нулей,факториал",`Дано n. Сколько нулей на конце n!?`,"100","24",`int main() {\n    long long n, r = 0;\n    cin >> n;\n    while (n) {\n        n /= 5;\n        r += n;\n    }\n    cout << r << endl;\n}`,"Нули дают пары 2·5, двоек хватает, считаем пятёрки: n/5 + n/25 + … O(log n)."],
+["Перевод в двоичную систему","в двоичн,двоичной систем,binary",`Дано целое n ≥ 0. Выведите его в двоичной системе счисления.`,"10","1010",`int main() {\n    long long n;\n    cin >> n;\n    if (n == 0) { cout << 0 << endl; return 0; }\n    string s;\n    while (n) {\n        s += char('0' + n % 2);\n        n /= 2;\n    }\n    reverse(s.begin(), s.end());\n    cout << s << endl;\n}`,"Берём остатки от деления на 2 и разворачиваем результат. O(log n)."],
+["Правильная скобочная последовательность","скобк",`Дана строка из скобок ()[]{}. Выведите YES, если последовательность правильная, иначе NO.`,"([]{})","YES",`int main() {\n    string s, st;\n    cin >> s;\n    bool ok = true;\n    for (char c : s) {\n        if (c == '(' || c == '[' || c == '{') st += c;\n        else {\n            if (st.empty()) { ok = false; break; }\n            char o = st.back();\n            st.pop_back();\n            if ((c == ')' && o != '(') || (c == ']' && o != '[') || (c == '}' && o != '{')) { ok = false; break; }\n        }\n    }\n    cout << (ok && st.empty() ? "YES" : "NO") << endl;\n}`,"Стек: открывающую кладём, закрывающую сверяем с вершиной. O(n)."],
+["Пара с заданной суммой","пара,пару,два элемента,двух элементов",`Даны n чисел и число x. Выведите YES, если в массиве есть два элемента с суммой x, иначе NO.\nВвод: n и x, затем массив.`,"5 9\n2 7 11 15 1","YES",`int main() {\n    int n;\n    long long x;\n    cin >> n >> x;\n    set<long long> seen;\n    bool found = false;\n    for (int i = 0; i < n; i++) {\n        long long v;\n        cin >> v;\n        if (seen.count(x - v)) found = true;\n        seen.insert(v);\n    }\n    cout << (found ? "YES" : "NO") << endl;\n}`,"Для каждого v проверяем, встречалось ли x − v раньше. O(n log n)."],
+["Анаграммы","анаграмм",`Даны две строки. Выведите YES, если они анаграммы, иначе NO.`,"listen silent","YES",`int main() {\n    string a, b;\n    cin >> a >> b;\n    sort(a.begin(), a.end());\n    sort(b.begin(), b.end());\n    cout << (a == b ? "YES" : "NO") << endl;\n}`,"У анаграмм совпадают отсортированные строки. O(n log n)."],
+["Компоненты связности","компонент,связност",`Неориентированный граф из n вершин и m рёбер. Найдите число компонент связности.\nВвод: n и m, затем m строк u v.`,"5 3\n1 2\n2 3\n4 5","2",`vector<int> p;\nint f(int x) { return p[x] == x ? x : p[x] = f(p[x]); }\n\nint main() {\n    int n, m;\n    cin >> n >> m;\n    p.resize(n + 1);\n    iota(p.begin(), p.end(), 0);\n    int c = n;\n    while (m--) {\n        int u, v;\n        cin >> u >> v;\n        u = f(u); v = f(v);\n        if (u != v) { p[u] = v; c--; }\n    }\n    cout << c << endl;\n}`,"Система непересекающихся множеств: каждое успешное объединение уменьшает число компонент. Почти O(m)."],
+["Обход в ширину (BFS)","в ширину,bfs,число ребер,минимальное число",`Граф из n вершин и m рёбер. Найдите минимальное число рёбер от вершины 1 до каждой (-1, если недостижима).\nВвод: n и m, затем m строк u v.`,"4 3\n1 2\n2 3\n3 4","0 1 2 3",`int main() {\n    int n, m;\n    cin >> n >> m;\n    vector<vector<int>> g(n + 1);\n    while (m--) {\n        int u, v;\n        cin >> u >> v;\n        g[u].push_back(v);\n        g[v].push_back(u);\n    }\n    vector<int> d(n + 1, -1);\n    queue<int> q;\n    d[1] = 0;\n    q.push(1);\n    while (!q.empty()) {\n        int u = q.front();\n        q.pop();\n        for (int v : g[u])\n            if (d[v] < 0) { d[v] = d[u] + 1; q.push(v); }\n    }\n    for (int i = 1; i <= n; i++) cout << d[i] << " ";\n    cout << endl;\n}`,"BFS обходит вершины по слоям, поэтому первое достижение вершины — кратчайшее. O(n+m)."],
+["Наибольшая общая подпоследовательность (LCS)","общая подпоследовательн,наибольшая общая,lcs",`Даны две строки. Найдите длину их наибольшей общей подпоследовательности.`,"abcde ace","3",`int main() {\n    string a, b;\n    cin >> a >> b;\n    int n = a.size(), m = b.size();\n    vector<vector<int>> dp(n + 1, vector<int>(m + 1, 0));\n    for (int i = 1; i <= n; i++)\n        for (int j = 1; j <= m; j++)\n            dp[i][j] = a[i - 1] == b[j - 1] ? dp[i - 1][j - 1] + 1 : max(dp[i - 1][j], dp[i][j - 1]);\n    cout << dp[n][m] << endl;\n}`,"dp[i][j] — LCS префиксов длин i и j. O(n·m)."],
+["Расстояние Левенштейна","левенштейн,редакционн,расстояние между строк",`Даны две строки. Найдите минимальное число вставок, удалений и замен, переводящих первую во вторую.`,"kitten sitting","3",`int main() {\n    string a, b;\n    cin >> a >> b;\n    int n = a.size(), m = b.size();\n    vector<vector<int>> dp(n + 1, vector<int>(m + 1, 0));\n    for (int i = 0; i <= n; i++) dp[i][0] = i;\n    for (int j = 0; j <= m; j++) dp[0][j] = j;\n    for (int i = 1; i <= n; i++)\n        for (int j = 1; j <= m; j++)\n            dp[i][j] = min({dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (a[i - 1] != b[j - 1])});\n    cout << dp[n][m] << endl;\n}`,"Динамика по префиксам: три операции — удаление, вставка, замена. O(n·m)."],
+["Високосный год","високос",`Дан год y. Выведите YES, если он високосный, иначе NO.`,"2000","YES",`int main() {\n    int y;\n    cin >> y;\n    bool leap = (y % 4 == 0 && y % 100 != 0) || y % 400 == 0;\n    cout << (leap ? "YES" : "NO") << endl;\n}`,"Год високосный, если делится на 4, кроме кратных 100, но не кратных 400. O(1)."],
+["Среднее арифметическое","среднее,арифметическ",`Дан массив из n чисел. Выведите среднее арифметическое с двумя знаками после запятой.`,"4\n1 2 3 4","2.50",`int main() {\n    int n;\n    cin >> n;\n    double s = 0;\n    for (int i = 0; i < n; i++) {\n        double x;\n        cin >> x;\n        s += x;\n    }\n    printf("%.2f\\n", s / n);\n}`,"Суммируем и делим на n; формат %.2f даёт два знака. O(n)."]
+].map(([n, k, t, i, o, c, e]) => ({ n, k: k.split(","), t, i, o, c: H + c, e })));
+$("lib").innerHTML = '<option value="">📚 Готовая задача из базы (' + LIB.length + ')…</option>' + LIB.map((p, i) => `<option value="${i}">${escapeHtml(p.n)}</option>`).join("");
+</script>
+</body>
+</html>
